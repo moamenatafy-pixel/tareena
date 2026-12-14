@@ -18,7 +18,7 @@
     });
     // بعد أي إجراء ناجح (رسالة، إجابة، ذكرى...) نبلّغ الشريك بإشعار
     var NOTIFY_MAP = { send_message: 'chat', submit_answer: 'answer', add_link: 'link', add_memory: 'memory', add_letter: 'letter',
-      add_event: 'event', start_challenge: 'challenge_new', mark_challenge_done: 'challenge_done' };
+      add_event: 'event', start_challenge: 'challenge_new', mark_challenge_done: 'challenge_done', start_game: 'chat' };
     var origRpc = sb.rpc.bind(sb);
     sb.rpc = function (name, args, opts) {
       var kind = NOTIFY_MAP[name];
@@ -143,7 +143,43 @@
     while ($app.firstChild) $app.removeChild($app.firstChild);
     $app.appendChild(node);
     window.scrollTo(0, 0);
+    syncNav(node);
   }
+
+  // ---------------------------------------------------------------
+  // زرار الرجوع في الموبايل: كل شاشة فرعية (شات، ورد، إعدادات...) ليها خطوة في
+  // تاريخ المتصفح، فالرجوع بيفتح الشاشة اللي قبلها بدل ما يطلّعك من التطبيق.
+  // ---------------------------------------------------------------
+  var NAV = { back: null, popping: false };
+  var BACK_SEL = '.topbar .icon-btn[aria-label="رجوع"]';
+  function hasSubState() { return !!(history.state && history.state.tareenaSub); }
+  function syncNav(node) {
+    var btn = node && node.querySelector ? node.querySelector(BACK_SEL) : null;
+    if (btn) {
+      NAV.back = function () { NAV.popping = true; try { btn.click(); } finally { NAV.popping = false; } };
+    } else if (node && node.querySelector && node.querySelector('.bottom-nav') && S.tab && S.tab !== 'home') {
+      NAV.back = function () { S.tab = 'home'; S.editing = false; homeScreen(); };
+    } else {
+      NAV.back = null;
+    }
+    try { if (NAV.back && !hasSubState()) history.pushState({ tareenaSub: 1 }, ''); } catch (e) { /* مش مشكلة */ }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest(BACK_SEL) : null;
+    if (!t || NAV.popping || !hasSubState()) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    history.back();
+  }, true);
+  window.addEventListener('popstate', function () {
+    var ov = document.querySelector('.overlay');
+    if (ov) { // لو في نافذة مفتوحة، الرجوع بيقفلها بس
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+      try { history.pushState({ tareenaSub: 1 }, ''); } catch (e) { /* مش مشكلة */ }
+      return;
+    }
+    if (NAV.back) NAV.back();
+  });
 
   function busy(btn, label, fn) {
     var old = btn.textContent;
@@ -555,6 +591,15 @@
     });
   }
 
+  // تاريخ النهاردة بتوقيت القاهرة (YYYY-MM-DD)
+  function cairoToday() {
+    try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); } catch (e) { return null; }
+  }
+  function todayFresh() {
+    var c = cairoToday();
+    return !!(S.today && (!c || S.today.date === c));
+  }
+
   function isTyping() {
     var ta = document.querySelector('textarea');
     return !!(ta && ta.value.trim());
@@ -604,7 +649,7 @@
     }
 
     function go() {
-      (S.today ? Promise.resolve(S.today) : loadToday()).then(function () { if (box.isConnected) fill(); },
+      (todayFresh() ? Promise.resolve(S.today) : loadToday()).then(function () { if (box.isConnected) fill(); },
         function (e) { if (box.isConnected) loadError(box, e, go); });
     }
     go();
@@ -627,6 +672,20 @@
         h('span', { class: 'chip cat' }, t.question.category),
         h('h2', { class: 'q-text' }, t.question.body),
         h('div', { class: 'muted small' }, dateLabel(t.date))));
+
+      if (!mine && !S.editing && t.can_reroll) {
+        box.appendChild(h('button', { class: 'btn text', type: 'button', style: 'display:block;margin:-6px auto 10px', onclick: function (ev) {
+          var rb = ev.currentTarget;
+          busy(rb, 'ثواني...', function () { return sb.rpc('reroll_question'); }).then(function (res) {
+            if (res.error) throw res.error;
+            var r = res.data || {};
+            if (!r.ok) toast({ already_answered: 'حد فيكم جاوب بالفعل، مينفعش نغيّر السؤال', too_many: 'وصلت للحد اليومي لتغيير السؤال' }[r.error] || 'مقدرناش نغيّر السؤال', true);
+            else toast('اتغيّر السؤال ✓');
+            S.dash = null;
+            return loadToday().then(render);
+          }).catch(function (e2) { toast(arErr(e2), true); });
+        } }, '🔄 سؤال تاني (' + arNum(t.rerolls_left) + ' متبقي)'));
+      }
 
       if (!mine || S.editing) {
         var ta = h('textarea', { class: 'ta', rows: '5', maxlength: '1000', placeholder: 'اكتب إجابتك هنا...', 'aria-label': 'إجابتك' });
@@ -690,7 +749,7 @@
     }
     // بنأجّل ثانية علشان الـ box يكون اتركّب في الصفحة قبل ما نرسم فيه
     Promise.resolve().then(function () {
-      if (!S.today) return go();
+      if (!todayFresh()) return go();
       render();
       // نحدّث من السيرفر كل ما نفتح التاب (علشان لو شريكي جاوب)، من غير ما نمسح كلام بيتكتب
       loadToday().then(function () { if (box.isConnected && !S.editing && !isTyping()) render(); }).catch(function () {});
@@ -1041,9 +1100,195 @@
     return card;
   }
 
+  // ----- الشات (إضافات 2 + 4: رد، ريأكشن، صور، تسجيلات، ألعاب) -----
+  var REACTS = ['❤️', '😂', '😮', '😢', '🙏', '👍', '🔥', '😍'];
+  var chatUrlCache = {}; // مسار الملف -> { url, exp } (الروابط الموقّعة بتنتهي بعد ساعة)
+
+  function mediaUrls(paths) {
+    var now = Date.now();
+    var need = paths.filter(function (p, i) { var c = chatUrlCache[p]; return paths.indexOf(p) === i && (!c || c.exp < now); });
+    if (!need.length) return Promise.resolve(false);
+    return sb.storage.from('chat').createSignedUrls(need, 3600).then(function (s) {
+      var changed = false;
+      ((s && s.data) || []).forEach(function (r) {
+        if (r && r.path && r.signedUrl) { chatUrlCache[r.path] = { url: r.signedUrl, exp: Date.now() + 50 * 60 * 1000 }; changed = true; }
+      });
+      return changed;
+    }, function () { return false; });
+  }
+  function mediaUrl(p) { var c = chatUrlCache[p]; return c && /^https:\/\//.test(c.url) ? c.url : null; }
+
+  function fmtDur(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0)), m = Math.floor(s / 60), r = s % 60;
+    return arNum(m + ':' + (r < 10 ? '0' : '') + r);
+  }
+
+  function quoteText(r) {
+    if (!r) return '';
+    if (r.kind === 'image') return '📷 صورة';
+    if (r.kind === 'audio') return '🎤 رسالة صوتية';
+    if (r.kind === 'game') return '🎮 لعبة';
+    return r.body || '';
+  }
+
+  var GAME_TITLES = { xo: 'X-O', rps: 'حجر ورقة مقص', wyr: 'تفضّل إيه؟' };
+  var WYR_BANK = [
+    ['بحر', 'جبل'], ['صيف', 'شتا'], ['قهوة', 'شاي'], ['سفر', 'قعدة في البيت'], ['فيلم', 'مسلسل'],
+    ['أكل بيتي', 'أكل برّا'], ['صحيان بدري', 'سهر لحد الفجر'], ['حلو', 'حادق'], ['رحلة مفاجأة', 'رحلة متخطط لها'],
+    ['هدية بسيطة من القلب', 'هدية غالية'], ['كلام كتير', 'صمت مريّح'], ['مكالمة فيديو', 'رسايل مكتوبة'],
+    ['عشا على النيل', 'عشا في البيت'], ['كلب', 'قطة'], ['شقة في المدينة', 'بيت في الريف'],
+    ['تعيش يوم في الماضي', 'تشوف المستقبل يوم'], ['تعرف أفكار شريكك', 'تطير'],
+    ['تسافر كل شهر بميزانية صغيرة', 'سفرية واحدة فاخرة في السنة'], ['تتعلم عزف', 'تتعلم رسم'], ['مطر', 'شمس'],
+    ['تتفاجئ', 'تفاجئ'], ['إجازة هادية', 'إجازة مغامرات'], ['تلعبوا لعبة', 'تتفرجوا على فيلم'],
+    ['رومانسية هادية', 'مرح وضحك'], ['هدية في عيد ميلادك', 'هدية في يوم عادي'], ['رسالة حب مكتوبة', 'كلام حب بصوتك'],
+    ['تتكلموا بالساعات', 'تقعدوا ساكتين مرتاحين'], ['كورنيش', 'حديقة'], ['تطبخوا سوا', 'تطلبوا أكل'], ['صور كتير', 'ذكريات في القلب']
+  ];
+
+  function gameStatusText(g, pn) {
+    if (!g) return '';
+    if (g.status === 'done') {
+      return { win: 'كسبت 🎉', lose: 'خسرت المرة دي 😅', draw: 'تعادل 🤝', match: 'اتفقتوا 🎉', differ: 'اختلفتوا 😄' }[g.result] || 'خلصت';
+    }
+    if (g.my_turn) return g.kind === 'xo' ? 'دورك!' : 'اختار دلوقتي!';
+    return 'مستنيين ' + pn;
+  }
+
+  function startGameFlow(kind) {
+    var payload = null;
+    if (kind === 'wyr') {
+      var w = WYR_BANK[Math.floor(Math.random() * WYR_BANK.length)];
+      payload = { q: 'تفضّل إيه؟', a: w[0], b: w[1] };
+    }
+    return sb.rpc('start_game', { p_kind: kind, p_payload: payload }).then(function (res) {
+      if (res.error) throw res.error;
+      var r = res.data || {};
+      if (!r.ok) {
+        toast({ no_partner: 'شريكك لسه ما انضمش للمساحة', too_many: 'وصلتوا للحد اليومي للألعاب، جرّبوا بكرة' }[r.error] || 'مقدرناش نبدأ اللعبة', true);
+        return;
+      }
+      gameScreen(r.id, kind);
+    }).catch(function (e) { toast(arErr(e), true); });
+  }
+
+  function gameScreen(gid, kind) {
+    var pn = partnerName();
+    var G = null;
+    var body = h('div', {}, loadingNode());
+
+    function paint() {
+      if (!body.isConnected || !G) return;
+      var v = G.view, s = G.summary, done = G.status === 'done';
+      clearNode(body);
+      var status = h('div', { class: 'game-status' + (done ? ' done' : (s.my_turn ? ' mine' : '')) }, gameStatusText(s, pn));
+
+      if (kind === 'xo') {
+        body.appendChild(h('div', { class: 'muted small', style: 'text-align:center;margin-bottom:6px' },
+          'إنت: ' + v.my_mark + ' · ' + pn + ': ' + (v.my_mark === 'X' ? 'O' : 'X')));
+        body.appendChild(status);
+        body.appendChild(h('div', { class: 'xo-grid', dir: 'ltr' }, v.board.map(function (c, i) {
+          var can = !done && s.my_turn && !c;
+          return h('button', { type: 'button', class: 'xo-cell' + (c === 'X' ? ' x' : (c === 'O' ? ' o' : '')), disabled: !can,
+            'aria-label': 'مربع ' + (i + 1) + (c ? ' ' + c : ''), onclick: function () { move({ cell: i }); } }, c);
+        })));
+      } else if (kind === 'rps') {
+        var RPS = { r: ['✊', 'حجر'], p: ['✋', 'ورقة'], s: ['✌️', 'مقص'] };
+        body.appendChild(status);
+        if (!v.my_pick && !done) {
+          body.appendChild(h('div', { class: 'rps-row' }, ['r', 'p', 's'].map(function (k) {
+            return h('button', { type: 'button', class: 'rps-btn', onclick: function () { move({ pick: k }); } },
+              h('span', { class: 'rps-em', 'aria-hidden': 'true' }, RPS[k][0]), h('span', {}, RPS[k][1]));
+          })));
+        } else {
+          body.appendChild(h('div', { class: 'rps-row' },
+            h('div', { class: 'rps-pick' }, h('span', { class: 'rps-em' }, v.my_pick ? RPS[v.my_pick][0] : ''), h('span', {}, 'إنت')),
+            h('div', { class: 'rps-pick' }, h('span', { class: 'rps-em' }, done && v.their_pick ? RPS[v.their_pick][0] : (v.partner_picked ? '❔' : '…')), h('span', {}, pn))));
+          if (!done) body.appendChild(h('p', { class: 'muted', style: 'text-align:center' }, 'اخترت، مستنيين ' + pn + '...'));
+        }
+      } else {
+        body.appendChild(h('div', { class: 'card hero wyr-q' }, h('h2', {}, v.q || 'تفضّل إيه؟')));
+        body.appendChild(status);
+        var opts = [['a', v.a], ['b', v.b]];
+        if (!v.my_pick && !done) {
+          opts.forEach(function (o) {
+            body.appendChild(h('button', { type: 'button', class: 'btn ghost wyr-opt', onclick: function () { move({ pick: o[0] }); } }, o[1]));
+          });
+        } else {
+          opts.forEach(function (o) {
+            var mineSel = v.my_pick === o[0], theirSel = done && v.their_pick === o[0];
+            body.appendChild(h('div', { class: 'wyr-res' + (mineSel || theirSel ? ' sel' : '') },
+              h('div', { class: 'wyr-txt' }, o[1]),
+              h('div', { class: 'chips' }, mineSel ? h('span', { class: 'chip ok' }, 'إنت') : null, theirSel ? h('span', { class: 'chip cat' }, pn) : null)));
+          });
+          if (!done) body.appendChild(h('p', { class: 'muted', style: 'text-align:center' }, 'اخترت، مستنيين ' + pn + '...'));
+        }
+      }
+
+      if (done) {
+        body.appendChild(h('button', { class: 'btn primary', type: 'button', style: 'margin-top:16px', onclick: function () { startGameFlow(kind); } },
+          kind === 'wyr' ? 'سؤال جديد' : 'لعبة جديدة'));
+      }
+    }
+
+    function refresh() {
+      return sb.rpc('game_state', { p_id: gid }).then(function (res) {
+        if (res.error) throw res.error;
+        if (!res.data || !res.data.ok) throw new Error('game_not_found');
+        var changed = JSON.stringify(res.data) !== JSON.stringify(G);
+        G = res.data;
+        if (changed) paint();
+      }).catch(function (e) {
+        if (!body.isConnected) return;
+        if (!G) loadError(body, e, function () { clearNode(body); body.appendChild(loadingNode()); refresh(); });
+      });
+    }
+
+    function move(mv) {
+      return sb.rpc('game_move', { p_id: gid, p_move: mv }).then(function (res) {
+        if (res.error) throw res.error;
+        var r = res.data || {};
+        if (!r.ok) toast({ not_your_turn: 'مش دورك', taken: 'المربع ده متاخد', finished: 'اللعبة خلصت', already: 'اخترت قبل كده', no_partner: 'شريكك مش في المساحة' }[r.error] || 'الحركة ماتمتش', true);
+        return refresh();
+      }).catch(function (e) { toast(arErr(e), true); });
+    }
+
+    mount(h('div', { class: 'screen' },
+      h('div', { class: 'topbar' },
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'رجوع', onclick: chatScreen }, icon('back')),
+        h('div', { class: 'title' }, GAME_TITLES[kind] || 'لعبة')),
+      body));
+    refresh();
+    S.poll = setInterval(function () { if (body.isConnected && !document.hidden) refresh(); }, 2500);
+  }
+
+  function openLightbox(url) {
+    var ov = h('div', { class: 'overlay lightbox', role: 'dialog', 'aria-modal': 'true', onclick: function () { if (ov.parentNode) ov.parentNode.removeChild(ov); } },
+      h('img', { src: url, alt: 'الصورة' }));
+    document.body.appendChild(ov);
+  }
+
+  function copyText(t) {
+    var done = function () { toast('اتنسخت ✓'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(done, function () { toast('مقدرناش ننسخ', true); });
+    } catch (e) { /* نكمل للبديل */ }
+    var ta = h('textarea', { style: 'position:fixed;opacity:0' }); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e2) { toast('مقدرناش ننسخ', true); }
+    document.body.removeChild(ta);
+  }
+
+  function pickAudioMime() {
+    var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    for (var i = 0; i < c.length; i++) { if (MediaRecorder.isTypeSupported(c[i])) return c[i]; }
+    return '';
+  }
+
   function chatScreen() {
     var pn = partnerName();
     var latest = [], older = [], moreOlder = false, partnerRead = null, sig = '', lastMarked = 0, loaded = false;
+    var replyTo = null, rec = null;
+    var nodes = {};      // id -> { sig, el } — بنعيد استخدام الفقاعات علشان التسجيل اللي بيشتغل ميتقطعش
+    var daySeps = {};
     var list = h('div', { class: 'chat-list' }, loadingNode());
 
     function dayLabel(d) {
@@ -1053,6 +1298,7 @@
       try { return d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; }
     }
     function toBottom() { window.scrollTo(0, document.documentElement.scrollHeight); }
+    function nearBottomNow(extra) { return (window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - (extra || 140); }
 
     function allMsgs() {
       var ids = {};
@@ -1060,46 +1306,144 @@
       return older.filter(function (m) { return !ids[m.id]; }).concat(latest);
     }
 
+    function isSeen(m) { return !!(m.mine && partnerRead && new Date(partnerRead).getTime() >= new Date(m.created_at).getTime()); }
+
+    function msgSig(m) {
+      return [m.id, m.my_react || '', m.their_react || '', m.media ? (mediaUrl(m.media) || '-') : '',
+        m.game ? [m.game.status, m.game.my_turn, m.game.result].join('/') : '', isSeen(m) ? 's' : 'n'].join('|');
+    }
+
+    function jumpTo(id) {
+      var n = nodes[id];
+      if (n && n.el.isConnected) {
+        n.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        n.el.classList.add('flash');
+        setTimeout(function () { n.el.classList.remove('flash'); }, 1500);
+      } else toast('الرسالة الأصلية قديمة، حمّل رسايل أقدم', true);
+    }
+
+    function openSheet(m) {
+      var overlay = h('div', { class: 'overlay sheet-ov', role: 'dialog', 'aria-modal': 'true' });
+      function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
+      var row = h('div', { class: 'react-row' }, REACTS.map(function (e) {
+        return h('button', { type: 'button', class: 'react-btn' + (m.my_react === e ? ' on' : ''), 'aria-label': 'ريأكشن ' + e, onclick: function () {
+          close();
+          sb.rpc('react_message', { p_id: m.id, p_emoji: m.my_react === e ? null : e }).then(function (res) {
+            if (res.error) throw res.error;
+            return load(false);
+          }).catch(function (er) { toast(arErr(er), true); });
+        } }, e);
+      }));
+      var acts = h('div', { class: 'sheet-acts' },
+        h('button', { class: 'btn ghost', type: 'button', onclick: function () { close(); startReply(m); } }, '↩︎ رد على الرسالة'),
+        m.kind === 'text' ? h('button', { class: 'btn ghost', type: 'button', onclick: function () { close(); copyText(m.body); } }, 'نسخ النص') : null,
+        h('button', { class: 'btn text', type: 'button', onclick: close }, 'إغلاق'));
+      overlay.appendChild(h('div', { class: 'sheet' }, row, acts));
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+      document.body.appendChild(overlay);
+    }
+
+    function buildMsg(m) {
+      var d = new Date(m.created_at);
+      var bubble = h('div', { class: 'bubble kind-' + m.kind });
+
+      if (m.reply) {
+        bubble.appendChild(h('div', { class: 'reply-quote', role: 'button', tabindex: '0', onclick: function (e) { e.stopPropagation(); jumpTo(m.reply.id); } },
+          h('div', { class: 'rq-who' }, m.reply.mine ? 'إنت' : pn),
+          h('div', { class: 'rq-body' }, quoteText(m.reply))));
+      }
+
+      if (m.kind === 'image') {
+        var iu = mediaUrl(m.media);
+        bubble.appendChild(iu
+          ? h('img', { class: 'chat-img', src: iu, alt: 'صورة', loading: 'lazy',
+              onload: function () { if (nearBottomNow(500)) toBottom(); }, onclick: function () { openLightbox(iu); } })
+          : h('div', { class: 'chat-img ph' }, 'الصورة مش متاحة دلوقتي'));
+        if (m.body) bubble.appendChild(h('div', { class: 'bt', style: 'margin-top:6px' }, m.body));
+      } else if (m.kind === 'audio') {
+        var au = mediaUrl(m.media);
+        bubble.appendChild(au ? h('audio', { class: 'chat-audio', controls: true, preload: 'none', src: au })
+                              : h('div', { class: 'muted small' }, 'التسجيل مش متاح دلوقتي'));
+        if (m.meta && m.meta.d) bubble.appendChild(h('div', { class: 'small', style: 'opacity:.75' }, '🎤 ' + fmtDur(m.meta.d)));
+      } else if (m.kind === 'game') {
+        var g = m.game, gk = (m.meta && m.meta.gk) || (g && g.kind);
+        bubble.appendChild(h('div', { class: 'game-card' },
+          h('div', { class: 'game-title' }, '🎮 ' + (GAME_TITLES[gk] || 'لعبة')),
+          g ? h('div', { class: 'game-st' + (g.status === 'active' && g.my_turn ? ' mine' : '') }, gameStatusText(g, pn)) : null,
+          g ? h('button', { class: 'btn gold game-open', type: 'button', onclick: function (e) { e.stopPropagation(); gameScreen(g.id, g.kind); } },
+                g.status === 'done' ? 'شوف النتيجة' : (g.my_turn ? 'العب' : 'افتح')) : null));
+      } else {
+        bubble.appendChild(h('div', { class: 'bt' }, m.body));
+      }
+
+      var seen = isSeen(m);
+      bubble.appendChild(h('div', { class: 'meta' },
+        h('button', { class: 'msg-more', type: 'button', 'aria-label': 'خيارات الرسالة', onclick: function (e) { e.stopPropagation(); openSheet(m); } }, '⋮'),
+        h('span', {}, timeLabel(d)),
+        m.mine ? h('span', { class: 'tick' + (seen ? ' seen' : ''), 'aria-label': seen ? 'تمت القراءة' : 'اتبعتت' }, seen ? '✓✓' : '✓') : null));
+
+      // ضغطة طويلة (موبايل) أو كليك يمين (كمبيوتر) = قايمة الرسالة
+      var lp = null;
+      function cancelLp() { if (lp) { clearTimeout(lp); lp = null; } }
+      bubble.addEventListener('touchstart', function () { cancelLp(); lp = setTimeout(function () { lp = null; openSheet(m); }, 480); }, { passive: true });
+      ['touchend', 'touchmove', 'touchcancel'].forEach(function (ev) { bubble.addEventListener(ev, cancelLp, { passive: true }); });
+      bubble.addEventListener('contextmenu', function (e) { e.preventDefault(); openSheet(m); });
+
+      var reacts = [m.my_react, m.their_react].filter(Boolean);
+      var wrap = h('div', { class: 'bwrap' }, bubble,
+        reacts.length ? h('button', { class: 'react-badge', type: 'button', 'aria-label': 'ريأكشن', onclick: function () { openSheet(m); } }, reacts.join(' ')) : null);
+      return h('div', { class: 'msg-row ' + (m.mine ? 'me' : 'them') }, wrap);
+    }
+
+    var olderBtn = h('button', { class: 'btn text', type: 'button', style: 'align-self:center' }, 'تحميل رسايل أقدم');
+    olderBtn.addEventListener('click', function () {
+      var msgs = allMsgs();
+      if (!msgs.length) return;
+      busy(olderBtn, 'ثواني...', function () {
+        return sb.rpc('list_messages', { p_limit: 60, p_before: msgs[0].created_at });
+      }).then(function (res) {
+        if (res.error) throw res.error;
+        older = (res.data.messages || []).concat(older);
+        moreOlder = !!res.data.has_more;
+        render(false);
+        return mediaUrls(older.filter(function (x) { return x.media; }).map(function (x) { return x.media; })).then(function (ch) { if (ch) render(false); });
+      }).catch(function (e) { toast(arErr(e), true); });
+    });
+    var emptyNode = h('div', { class: 'muted', style: 'text-align:center;margin:40px 0' }, 'ابدأ الكلام مع ' + pn + ' 💬');
+
+    // نرتّب عناصر القايمة من غير ما نشيل ونرجّع العناصر اللي ما اتغيرتش (علشان الصوت اللي بيشتغل ميقفش)
+    function reconcile(parent, desired) {
+      var cur = parent.firstChild;
+      desired.forEach(function (el) {
+        if (el === cur) { cur = cur.nextSibling; } else { parent.insertBefore(el, cur); }
+      });
+      while (cur) { var nx = cur.nextSibling; parent.removeChild(cur); cur = nx; }
+    }
+
     function render(forceBottom) {
       if (!list.isConnected) return;
-      var nearBottom = (window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 140;
-      while (list.firstChild) list.removeChild(list.firstChild);
+      var stick = nearBottomNow(140);
       var msgs = allMsgs();
-
-      if (moreOlder) {
-        var ob = h('button', { class: 'btn text', type: 'button', style: 'align-self:center' }, 'تحميل رسايل أقدم');
-        ob.addEventListener('click', function () {
-          busy(ob, 'ثواني...', function () {
-            return sb.rpc('list_messages', { p_limit: 60, p_before: msgs[0].created_at });
-          }).then(function (res) {
-            if (res.error) throw res.error;
-            older = (res.data.messages || []).concat(older);
-            moreOlder = !!res.data.has_more;
-            render(false);
-          }).catch(function (e) { toast(arErr(e), true); });
-        });
-        list.appendChild(ob);
-      }
-
-      if (!msgs.length) {
-        list.appendChild(h('div', { class: 'muted', style: 'text-align:center;margin:40px 0' }, 'ابدأ الكلام مع ' + pn + ' 💬'));
-      }
-
+      var desired = [];
+      if (moreOlder) desired.push(olderBtn);
+      if (!msgs.length) desired.push(emptyNode);
       var lastDay = '';
       msgs.forEach(function (m) {
-        var d = new Date(m.created_at);
-        var day = dayLabel(d);
-        if (day !== lastDay) { list.appendChild(h('div', { class: 'day-sep' }, day)); lastDay = day; }
-        var seen = m.mine && partnerRead && new Date(partnerRead).getTime() >= d.getTime();
-        list.appendChild(h('div', { class: 'msg-row ' + (m.mine ? 'me' : 'them') },
-          h('div', { class: 'bubble' },
-            h('div', { class: 'bt' }, m.body),
-            h('div', { class: 'meta' }, h('span', {}, timeLabel(d)),
-              m.mine ? h('span', { class: 'tick' + (seen ? ' seen' : ''), 'aria-label': seen ? 'تمت القراءة' : 'اتبعتت' }, seen ? '✓✓' : '✓') : null))));
+        var day = dayLabel(new Date(m.created_at));
+        if (day !== lastDay) {
+          if (!daySeps[day]) daySeps[day] = h('div', { class: 'day-sep' }, day);
+          desired.push(daySeps[day]);
+          lastDay = day;
+        }
+        var s = msgSig(m), c = nodes[m.id];
+        if (!c || c.sig !== s) { c = nodes[m.id] = { sig: s, el: buildMsg(m) }; }
+        desired.push(c.el);
       });
-
-      if (forceBottom || nearBottom) toBottom();
+      reconcile(list, desired);
+      if (forceBottom || stick) toBottom();
     }
+
+    function sigOf(msgs) { return msgs.map(msgSig).join('~') + '|' + (partnerRead || ''); }
 
     function markReadIfNeeded() {
       var newest = 0;
@@ -1115,39 +1459,80 @@
         if (res.error) throw res.error;
         var d = res.data || {};
         var msgs = d.messages || [];
-        var s = msgs.length + '|' + (msgs.length ? msgs[msgs.length - 1].id : '') + '|' + (d.partner_read_at || '');
         var first = !loaded;
         if (first) moreOlder = !!d.has_more;
         loaded = true;
         latest = msgs; partnerRead = d.partner_read_at || null;
         markReadIfNeeded();
+        var s = sigOf(msgs);
         if (s !== sig || forceBottom) { sig = s; render(forceBottom || first); }
+        // روابط الصور والتسجيلات بتتجاب بعد الرسم الأول، ولو وصلت بنرسم تاني
+        return mediaUrls(msgs.filter(function (m) { return m.media; }).map(function (m) { return m.media; })).then(function (changed) {
+          if (changed && list.isConnected) { sig = sigOf(msgs); render(false); }
+        });
       }).catch(function (e) {
         if (!list.isConnected) return;
         if (!loaded) loadError(list, e, function () { load(true); });
       });
     }
 
+    // ---------- الرد على رسالة ----------
+    var replyBar = h('div', { class: 'reply-bar' });
+    replyBar.hidden = true;
+    function paintReply() {
+      clearNode(replyBar);
+      if (!replyTo) { replyBar.hidden = true; return; }
+      replyBar.hidden = false;
+      replyBar.appendChild(h('div', { class: 'rb-text' },
+        h('div', { class: 'rq-who' }, 'رد على ' + (replyTo.mine ? 'نفسك' : pn)),
+        h('div', { class: 'rq-body' }, quoteText(replyTo))));
+      replyBar.appendChild(h('button', { class: 'icon-btn sm', type: 'button', 'aria-label': 'إلغاء الرد', onclick: function () { replyTo = null; paintReply(); } }, '✕'));
+    }
+    function startReply(m) { replyTo = m; paintReply(); input.focus(); }
+
+    // ---------- الإرسال ----------
+    var SEND_ERR = { too_fast: 'بتبعت بسرعة، استنى شوية', too_long: 'الرسالة طويلة (الحد 2000 حرف)', empty: 'اكتب رسالة الأول',
+      bad_media: 'الملف مارفعش صح، جرّب تاني', media_missing: 'الملف مارفعش صح، جرّب تاني', bad_reply: 'الرسالة اللي بترد عليها مش موجودة', bad_kind: 'نوع الرسالة مش مدعوم' };
+
+    function sendRpc(args) {
+      return sb.rpc('send_message', args).then(function (res) {
+        if (res.error) throw res.error;
+        var r = res.data || {};
+        if (!r.ok) { toast(SEND_ERR[r.error] || 'الرسالة ماتبعتتش', true); return false; }
+        replyTo = null; paintReply();
+        return load(true).then(function () { return true; });
+      });
+    }
+
+    function sendMedia(kind, blob, ext, ctype, caption, dur) {
+      return sb.rpc('chat_upload_path', { p_ext: ext }).then(function (res) {
+        if (res.error) throw res.error;
+        var path = res.data;
+        return sb.storage.from('chat').upload(path, blob, { contentType: ctype, upsert: false }).then(function (up) {
+          if (up.error) throw up.error;
+          return sendRpc({ p_text: caption || '', p_reply_to: replyTo ? replyTo.id : null, p_kind: kind, p_media: path,
+            p_meta: kind === 'audio' ? { d: dur } : null });
+        });
+      });
+    }
+
     var input = h('textarea', { class: 'chat-input', rows: '1', maxlength: '2000', placeholder: 'اكتب رسالة...', 'aria-label': 'رسالتك' });
     function grow() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; }
-    input.addEventListener('input', grow);
     var sendBtn = h('button', { class: 'send-btn', type: 'submit' }, 'إرسال');
+    var micBtn = h('button', { class: 'icon-btn mic', type: 'button', 'aria-label': 'تسجيل رسالة صوتية', onclick: function () { startRec(); } }, '🎤');
+    var plusBtn = h('button', { class: 'icon-btn plus', type: 'button', 'aria-label': 'إضافة', onclick: openAttach }, '＋');
+    function syncActionBtn() { var has = !!input.value.trim(); sendBtn.hidden = !has; micBtn.hidden = has; }
+    input.addEventListener('input', function () { grow(); syncActionBtn(); });
+    sendBtn.hidden = true;
+
     var form = h('form', { class: 'composer', novalidate: true, onsubmit: function (e) {
       e.preventDefault();
       var text = input.value;
       if (!text.trim()) return;
-      busy(sendBtn, '...', function () { return sb.rpc('send_message', { p_text: text }); })
-        .then(function (res) {
-          if (res.error) throw res.error;
-          var r = res.data || {};
-          if (!r.ok) {
-            toast({ too_fast: 'بتبعت بسرعة، استنى شوية', too_long: 'الرسالة طويلة (الحد 2000 حرف)', empty: 'اكتب رسالة الأول' }[r.error] || 'الرسالة ماتبعتتش', true);
-            return;
-          }
-          input.value = ''; grow();
-          return load(true);
-        }).catch(function (err) { toast(arErr(err), true); });
-    } }, input, sendBtn);
+      busy(sendBtn, '...', function () { return sendRpc({ p_text: text, p_reply_to: replyTo ? replyTo.id : null }); })
+        .then(function (ok) { if (ok) { input.value = ''; grow(); syncActionBtn(); } })
+        .catch(function (err) { toast(arErr(err), true); });
+    } }, plusBtn, input, micBtn, sendBtn);
 
     // على الكمبيوتر: Enter يبعت، Shift+Enter سطر جديد. على الموبايل Enter سطر جديد.
     input.addEventListener('keydown', function (e) {
@@ -1157,12 +1542,113 @@
       }
     });
 
+    // ---------- صور ----------
+    var imgInput = h('input', { type: 'file', accept: 'image/*', hidden: true });
+    imgInput.addEventListener('change', function () {
+      var f = imgInput.files && imgInput.files[0];
+      imgInput.value = '';
+      if (f) previewImage(f);
+    });
+
+    function previewImage(file) {
+      compressImage(file).then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var cap = h('input', { type: 'text', maxlength: '300', placeholder: 'تعليق (اختياري)', 'aria-label': 'تعليق' });
+        var ov = h('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true' });
+        function close() { URL.revokeObjectURL(url); if (ov.parentNode) ov.parentNode.removeChild(ov); }
+        var send = h('button', { class: 'btn primary', type: 'button' }, 'إرسال');
+        send.addEventListener('click', function () {
+          busy(send, 'برفع الصورة...', function () { return sendMedia('image', blob, 'jpg', 'image/jpeg', cap.value, 0); })
+            .then(function (ok) { if (ok) close(); })
+            .catch(function (e) { toast(arErr(e), true); });
+        });
+        ov.appendChild(h('div', { class: 'modal' },
+          h('img', { class: 'mem-preview', src: url, alt: 'معاينة الصورة', style: 'margin:0 0 12px' }),
+          cap, h('div', { class: 'row', style: 'margin-top:12px' }, send, h('button', { class: 'btn ghost', type: 'button', onclick: close }, 'إلغاء'))));
+        document.body.appendChild(ov);
+      }).catch(function () { toast('الصورة دي مش مدعومة، جرّب صورة تانية.', true); });
+    }
+
+    // ---------- تسجيل صوتي ----------
+    var recBar = h('div', { class: 'rec-bar' });
+    recBar.hidden = true;
+    function paintComposer() {
+      form.hidden = !!rec;
+      recBar.hidden = !rec;
+      clearNode(recBar);
+      if (!rec) return;
+      var timeEl = h('span', { class: 'rec-time' }, fmtDur(0));
+      rec.timeEl = timeEl;
+      recBar.appendChild(h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'إلغاء التسجيل', onclick: function () { stopRec(false); } }, '🗑'));
+      recBar.appendChild(h('span', { class: 'rec-dot', 'aria-hidden': 'true' }));
+      recBar.appendChild(timeEl);
+      recBar.appendChild(h('span', { class: 'muted small', style: 'flex:1' }, 'بسجّل...'));
+      recBar.appendChild(h('button', { class: 'send-btn', type: 'button', onclick: function () { stopRec(true); } }, 'إرسال'));
+    }
+    function stopRec(send) {
+      if (!rec) return;
+      rec.send = send;
+      try { rec.mr.stop(); } catch (e) { rec.stream.getTracks().forEach(function (t) { t.stop(); }); rec = null; paintComposer(); }
+    }
+    function startRec() {
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) {
+        return toast('التسجيل الصوتي مش مدعوم على جهازك أو المتصفح ده', true);
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var mime = pickAudioMime(), mr;
+        try { mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+        catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); throw e; }
+        var st = { mr: mr, stream: stream, chunks: [], t0: Date.now(), send: false, timer: null, timeEl: null };
+        mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) st.chunks.push(ev.data); };
+        mr.onstop = function () {
+          clearInterval(st.timer);
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          var dur = Math.round((Date.now() - st.t0) / 100) / 10;
+          rec = null; paintComposer();
+          if (!st.send || !st.chunks.length) return;
+          if (dur < 1) return toast('التسجيل قصير جدًا', true);
+          var type = String(mr.mimeType || mime || 'audio/webm').split(';')[0];
+          var ext = /mp4|aac|m4a/.test(type) ? 'm4a' : (/ogg/.test(type) ? 'ogg' : 'webm');
+          toast('بيتبعت التسجيل...');
+          sendMedia('audio', new Blob(st.chunks, { type: type }), ext, type === 'audio/x-m4a' ? 'audio/mp4' : type, '', dur)
+            .catch(function (e) { toast(arErr(e), true); });
+        };
+        mr.start();
+        rec = st;
+        paintComposer();
+        st.timer = setInterval(function () {
+          var s = (Date.now() - st.t0) / 1000;
+          if (st.timeEl) st.timeEl.textContent = fmtDur(s);
+          if (s >= 180) stopRec(true);
+        }, 250);
+      }).catch(function (err) {
+        toast(/NotAllowed|Permission|Security/i.test(String(err && err.name)) ? 'لازم تسمح للمايك من إعدادات المتصفح' : 'مقدرناش نفتح المايك', true);
+      });
+    }
+
+    // ---------- قايمة الإضافات والألعاب ----------
+    function openAttach() {
+      var overlay = h('div', { class: 'overlay sheet-ov', role: 'dialog', 'aria-modal': 'true' });
+      function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
+      overlay.appendChild(h('div', { class: 'sheet' },
+        h('div', { class: 'sheet-acts' },
+          h('button', { class: 'btn ghost', type: 'button', onclick: function () { close(); imgInput.click(); } }, '📷 صورة'),
+          h('div', { class: 'muted small', style: 'margin:6px 2px 0' }, 'ألعاب مع ' + pn),
+          h('div', { class: 'row game-pick' }, ['xo', 'rps', 'wyr'].map(function (k) {
+            return h('button', { class: 'btn ghost', type: 'button', onclick: function () { close(); startGameFlow(k); } }, GAME_TITLES[k]);
+          })),
+          h('button', { class: 'btn text', type: 'button', onclick: close }, 'إغلاق'))));
+      overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+      document.body.appendChild(overlay);
+    }
+
     mount(h('div', { class: 'screen chat' },
       h('div', { class: 'topbar', style: 'margin-bottom:6px' },
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'رجوع', onclick: function () { S.tab = 'home'; homeScreen(); } }, icon('back')),
         h('div', { class: 'title' }, 'شاتنا')),
       presenceNode(),
-      list, form));
+      list,
+      h('div', { class: 'composer-wrap' }, replyBar, form, recBar, imgInput)));
 
     load(true);
     var tick = 0;
@@ -1472,21 +1958,47 @@
     });
   }
 
+  var SURAH_NAMES = ['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
+
+  // طلب بمهلة: لو الموقع اتأخر أكتر من الوقت ده نعتبره فشل وننتقل للمصدر البديل
+  function fetchJson(url, ms) {
+    return new Promise(function (resolve, reject) {
+      var done = false, ctl = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (done) return; done = true; if (ctl) { try { ctl.abort(); } catch (e) { /* تمام */ } } reject(new Error('quran_timeout')); }, ms || 9000);
+      fetch(url, ctl ? { signal: ctl.signal } : undefined).then(function (r) {
+        if (!r.ok) throw new Error('quran_http_' + r.status);
+        return r.json();
+      }).then(function (j) { if (done) return; done = true; clearTimeout(t); resolve(j); },
+        function (e) { if (done) return; done = true; clearTimeout(t); reject(e && /^quran_/.test(String(e.message)) ? e : new Error('quran_net')); });
+    });
+  }
+
+  function parseAlquranCloud(j) {
+    var d = j && j.data;
+    if (!d || !Array.isArray(d.ayahs) || !d.ayahs.length) throw new Error('quran_shape');
+    return { ayahs: d.ayahs.map(function (a) {
+      return { n: a.numberInSurah, t: a.text, juz: a.juz, s: a.surah ? a.surah.number : null, sn: a.surah ? a.surah.name : '' };
+    }) };
+  }
+
+  function parseQuranCom(j) {
+    var vs = j && j.verses;
+    if (!Array.isArray(vs) || !vs.length) throw new Error('quran_shape');
+    return { ayahs: vs.map(function (v) {
+      var k = String(v.verse_key || '').split(':');
+      var sn = parseInt(k[0], 10), n = parseInt(k[1], 10) || v.verse_number;
+      return { n: n, t: v.text_uthmani, juz: v.juz_number, s: sn, sn: SURAH_NAMES[sn - 1] ? 'سورة ' + SURAH_NAMES[sn - 1] : '' };
+    }) };
+  }
+
+  // نص الصفحة بيتخزّن في الجهاز بعد أول مرة، ولو المصدر الأساسي وقع بنجرب مصدر تاني
   function loadQuranPage(n) {
     var key = 'tareena_q_' + n, cached = null;
     try { cached = JSON.parse(safeStorage('get', key) || 'null'); } catch (e) { cached = null; }
-    if (cached && cached.ayahs) return Promise.resolve(cached);
-    return fetch('https://api.alquran.cloud/v1/page/' + n + '/quran-uthmani').then(function (r) {
-      if (!r.ok) throw new Error('quran_http');
-      return r.json();
-    }).then(function (j) {
-      var d = j && j.data;
-      if (!d || !Array.isArray(d.ayahs) || !d.ayahs.length) throw new Error('quran_shape');
-      var rec = { ayahs: d.ayahs.map(function (a) {
-        return { n: a.numberInSurah, t: a.text, juz: a.juz, s: a.surah ? a.surah.number : null, sn: a.surah ? a.surah.name : '' };
-      }) };
-      safeStorage('set', key, JSON.stringify(rec));
-      return rec;
+    if (cached && cached.ayahs && cached.ayahs.length) return Promise.resolve(cached);
+    function keep(rec) { safeStorage('set', key, JSON.stringify(rec)); return rec; }
+    return fetchJson('https://api.alquran.cloud/v1/page/' + n + '/quran-uthmani', 9000).then(parseAlquranCloud).then(keep).catch(function () {
+      return fetchJson('https://api.quran.com/api/v4/verses/by_page/' + n + '?fields=text_uthmani&per_page=50', 9000).then(parseQuranCom).then(keep);
     });
   }
 
@@ -1543,11 +2055,9 @@
         if (a.n === 1) {
           if (a.sn) { para.appendChild(h('div', { class: 'surah-head' }, a.sn)); surahs.push(a.sn.replace(/^سُورَةُ\s*/, '')); }
           if (a.s !== 1 && a.s !== 9) {
+            para.appendChild(h('div', { class: 'bismillah' }, BISMILLAH));
             var w = txt.split(' ');
-            if (w.length > 4 && normAr(w[0]) === 'بسم' && normAr(w[1]) === 'الله') {
-              para.appendChild(h('div', { class: 'bismillah' }, BISMILLAH));
-              txt = w.slice(4).join(' ');
-            }
+            if (w.length > 4 && normAr(w[0]) === 'بسم' && normAr(w[1]) === 'الله') txt = w.slice(4).join(' ');
           }
         }
         para.appendChild(document.createTextNode(txt + ' '));
@@ -1570,7 +2080,12 @@
         var quran = /quran_/.test(String(e && e.message));
         while (textBox.firstChild) textBox.removeChild(textBox.firstChild);
         textBox.appendChild(msgBox('err', quran ? 'مش قادرين نحمّل نص الصفحة، اتأكد من النت وجرّب تاني.' : arErr(e)));
+        if (quran) textBox.appendChild(h('div', { class: 'muted small', style: 'text-align:center;margin:6px 0' }, 'كود المشكلة: ' + String(e && e.message)));
         textBox.appendChild(h('button', { class: 'btn ghost', type: 'button', onclick: loadAll }, 'حاول تاني'));
+        if (quran && wird && wird.page) {
+          textBox.appendChild(h('a', { class: 'btn text', style: 'display:block;text-align:center', href: 'https://quran.com/page/' + wird.page,
+            target: '_blank', rel: 'noopener noreferrer' }, 'افتح الصفحة في موقع تاني'));
+        }
       });
     }
 
@@ -1773,6 +2288,95 @@
     });
   }
 
+  // ---- تعليقات وريأكشن على الذكريات ----
+  function memorySocial(m, soc, onChange) {
+    var pn = partnerName();
+    var wrap = h('div', { class: 'mem-social' });
+    var panel = h('div', { class: 'mem-thread' });
+    panel.hidden = true;
+    var count = Number(soc.comments) || 0;
+    var my = soc.my_react || null, their = soc.their_react || null;
+
+    function react(type, id, current, emoji) {
+      return sb.rpc('react_memory', { p_type: type, p_id: id, p_emoji: current === emoji ? null : emoji }).then(function (res) {
+        if (res.error) throw res.error;
+        if (!res.data || !res.data.ok) throw new Error('react_failed');
+      });
+    }
+
+    var row = h('div', { class: 'mem-react-row' });
+    function paintReacts() {
+      clearNode(row);
+      REACTS.forEach(function (e) {
+        row.appendChild(h('button', { type: 'button', class: 'mem-react' + (my === e ? ' on' : ''), 'aria-label': 'ريأكشن ' + e, onclick: function () {
+          react('memory', m.id, my, e).then(function () { my = my === e ? null : e; paintReacts(); }).catch(function (er) { toast(arErr(er), true); });
+        } }, e));
+      });
+      if (their) row.appendChild(h('span', { class: 'chip cat', style: 'margin:0 6px' }, pn + ': ' + their));
+    }
+    paintReacts();
+
+    var toggle = h('button', { class: 'btn text', type: 'button' }, '💬 تعليقات (' + arNum(count) + ')');
+    function paintToggle() { toggle.textContent = (panel.hidden ? '💬 تعليقات (' : '🔽 تعليقات (') + arNum(count) + ')'; }
+
+    var listEl = h('div', { class: 'mem-comments' });
+    var input = h('textarea', { class: 'chat-input', rows: '1', maxlength: '1000', placeholder: 'اكتب تعليق...', 'aria-label': 'تعليقك' });
+    var sendBtn = h('button', { class: 'send-btn', type: 'submit' }, 'إرسال');
+    var form = h('form', { class: 'mem-comment-form', novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var text = input.value;
+      if (!text.trim()) return;
+      busy(sendBtn, '...', function () { return sb.rpc('add_memory_comment', { p_memory: m.id, p_text: text }); }).then(function (res) {
+        if (res.error) throw res.error;
+        var r = res.data || {};
+        if (!r.ok) { toast({ too_fast: 'بتبعت بسرعة، استنى شوية', too_long: 'التعليق طويل (الحد 1000 حرف)', empty: 'اكتب تعليق الأول' }[r.error] || 'التعليق ماتبعتش', true); return; }
+        input.value = ''; count++; paintToggle();
+        return loadComments();
+      }).catch(function (er) { toast(arErr(er), true); });
+    } }, input, sendBtn);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+        e.preventDefault();
+        if (form.requestSubmit) form.requestSubmit(); else sendBtn.click();
+      }
+    });
+
+    function loadComments() {
+      return sb.rpc('list_memory_comments', { p_memory: m.id }).then(function (res) {
+        if (res.error) throw res.error;
+        var items = res.data || [];
+        count = items.length; paintToggle();
+        clearNode(listEl);
+        if (!items.length) listEl.appendChild(h('p', { class: 'muted small', style: 'text-align:center;margin:6px 0' }, 'لسه مفيش تعليقات. ابدأ إنت 💬'));
+        items.forEach(function (c) {
+          var heartOn = c.my_react === '❤️';
+          var chips = [];
+          if (c.my_react && c.my_react !== '❤️') chips.push(c.my_react);
+          listEl.appendChild(h('div', { class: 'mem-comment' + (c.mine ? ' me' : '') },
+            h('div', { class: 'mc-who' }, c.mine ? 'إنت' : pn),
+            h('div', { class: 'mc-body' }, c.body),
+            h('div', { class: 'mc-foot' },
+              h('span', { class: 'muted small' }, dateLabel(String(c.created_at).slice(0, 10))),
+              h('button', { type: 'button', class: 'mc-heart' + (heartOn ? ' on' : ''), 'aria-label': 'قلب', onclick: function () {
+                react('comment', c.id, c.my_react, '❤️').then(loadComments).catch(function (er) { toast(arErr(er), true); });
+              } }, (heartOn ? '❤️' : '🤍') + (c.their_react ? ' ' + c.their_react : '')))));
+        });
+      }).catch(function (e) { clearNode(listEl); listEl.appendChild(msgBox('err', arErr(e))); });
+    }
+
+    toggle.addEventListener('click', function () {
+      panel.hidden = !panel.hidden;
+      paintToggle();
+      if (!panel.hidden) { clearNode(listEl); listEl.appendChild(loadingNode()); loadComments(); }
+    });
+    panel.appendChild(listEl);
+    panel.appendChild(form);
+    wrap.appendChild(row);
+    wrap.appendChild(toggle);
+    wrap.appendChild(panel);
+    return wrap;
+  }
+
   function memoriesBody() {
     var root = h('div', {});
     var listBox = h('div', {}, loadingNode());
@@ -1838,7 +2442,7 @@
       h('div', { class: 'field' }, h('label', { for: 'mp' }, 'صورة (اختياري)'), file, preview),
       err, btn);
 
-    function renderList(items, urls) {
+    function renderList(items, urls, social) {
       if (!listBox.isConnected) return;
       while (listBox.firstChild) listBox.removeChild(listBox.firstChild);
       if (!items.length) { listBox.appendChild(h('p', { class: 'muted', style: 'text-align:center' }, 'لسه مفيش ذكريات. ضيف أول ذكرى حلوة 📷')); return; }
@@ -1862,6 +2466,7 @@
             });
           } }, 'إخفاء'));
         }
+        card.appendChild(memorySocial(m, (social || {})[m.id] || {}));
         listBox.appendChild(card);
       });
     }
@@ -1871,12 +2476,15 @@
         if (res.error) throw res.error;
         var items = res.data || [];
         var paths = items.map(function (m) { return m.photo_path; }).filter(Boolean);
-        if (!paths.length) return renderList(items, {});
-        return sb.storage.from('memories').createSignedUrls(paths, 3600).then(function (s) {
+        var ids = items.map(function (m) { return m.id; });
+        var urlsP = paths.length ? sb.storage.from('memories').createSignedUrls(paths, 3600).then(function (s) {
           var urls = {};
           ((s && s.data) || []).forEach(function (r) { if (r && r.path && r.signedUrl) urls[r.path] = r.signedUrl; });
-          renderList(items, urls);
-        }, function () { renderList(items, {}); });
+          return urls;
+        }, function () { return {}; }) : Promise.resolve({});
+        // لو ملف الـSQL بتاع التعليقات لسه ما اتشغّلش، الذكريات بتظهر عادي من غير تعليقات
+        var socP = ids.length ? sb.rpc('memory_social', { p_ids: ids }).then(function (r) { return r.error ? {} : (r.data || {}); }, function () { return {}; }) : Promise.resolve({});
+        return Promise.all([urlsP, socP]).then(function (r) { renderList(items, r[0], r[1]); });
       }).catch(function (e) { if (listBox.isConnected) loadError(listBox, e, function () { loadList(); }); });
     }
 
@@ -1894,7 +2502,40 @@
     { t: 'تمشية الأسبوع', d: 'مشوار مشي سوا ولو نص ساعة.', days: 7 },
     { t: 'اقرأوا ورد سوا', d: 'اقرأوا ورد القرآن سوا ولو صفحة واحدة.', days: 7 },
     { t: 'ثلاث حاجات بحبها فيك', d: 'كل واحد يكتب للتاني ٣ حاجات بيحبها فيه.', days: 3 },
-    { t: 'فيلم أو مسلسل سوا', d: 'اختاروا حاجة تتفرجوا عليها سوا وناقشوها.', days: 14 }
+    { t: 'فيلم أو مسلسل سوا', d: 'اختاروا حاجة تتفرجوا عليها سوا وناقشوها.', days: 14 },
+    { t: 'أسبوع بدون شكوى', d: 'اتفقوا إن مفيش شكوى من أي حاجة لمدة أسبوع، وبدّلوها بكلمة حلوة.', days: 7 },
+    { t: 'صباحية حلوة', d: 'كل واحد يبعت للتاني رسالة صباح الخير مميزة كل يوم.', days: 7 },
+    { t: 'سؤال قبل النوم', d: 'كل ليلة اسألوا بعض سؤال واحد قبل النوم.', days: 7 },
+    { t: 'صورة اليوم', d: 'كل واحد يبعت للتاني صورة من يومه كل يوم.', days: 7 },
+    { t: 'اكتبوا أحلامكم', d: 'كل واحد يكتب ٥ أحلام عايز يحققها، وتتناقشوا فيها.', days: 3 },
+    { t: 'هدية بسيطة', d: 'كل واحد يجهز هدية بسيطة للتاني من غير مناسبة.', days: 7 },
+    { t: 'ورقة الشكر', d: 'كل واحد يكتب كل يوم ٣ حاجات بيشكر ربنا عليها بسبب التاني.', days: 7 },
+    { t: 'ختمة سوا', d: 'اقسموا القرآن وكملوا جزء كل يوم سوا.', days: 30 },
+    { t: 'صلاة في وقتها', d: 'كل واحد يفكّر التاني بالصلاة في وقتها لمدة أسبوع.', days: 7 },
+    { t: 'صدقة سوا', d: 'اتصدقوا سوا بحاجة بسيطة وادعوا لبعض.', days: 7 },
+    { t: 'أذكار الصباح والمساء', d: 'التزموا بأذكار الصباح والمساء كل يوم.', days: 14 },
+    { t: 'قيام ليل', d: 'قوموا ركعتين قيام ليل ولو مرتين في الأسبوع.', days: 14 },
+    { t: 'يوم بدون سوشيال ميديا', d: 'يوم كامل من غير سوشيال ميديا، وركّزوا في بعض.', days: 7 },
+    { t: 'تحدي الخطوات', d: 'اتحدوا مين يمشي خطوات أكتر كل يوم.', days: 7 },
+    { t: 'رياضة سوا', d: 'مارسوا رياضة سوا (ولو أونلاين) ٣ مرات في الأسبوع.', days: 14 },
+    { t: 'اشربوا مية', d: 'ذكّروا بعض بشرب ٨ أكواب مية كل يوم.', days: 7 },
+    { t: 'نوم بدري', d: 'النوم قبل الساعة ١٢ لمدة أسبوع وتصبحوا على بعض.', days: 7 },
+    { t: 'اتعلموا حاجة جديدة', d: 'اتعلموا مهارة أو كلمة جديدة كل يوم وشاركوها.', days: 14 },
+    { t: 'قراية كتاب', d: 'اختاروا كتاب وكل واحد يقرا منه كل يوم وتتناقشوا فيه.', days: 30 },
+    { t: 'مفاجأة صغيرة', d: 'كل واحد يعمل مفاجأة صغيرة للتاني خلال الأسبوع.', days: 7 },
+    { t: 'ألبوم الذكريات', d: 'ضيفوا ذكرى جديدة كل يوم في الألبوم.', days: 7 },
+    { t: 'رسالة للمستقبل', d: 'اكتبوا رسالة في تاب رسائل المستقبل تتفتح بعد سنة.', days: 3 },
+    { t: 'تحدي المطبخ', d: 'كل واحد يجهز أكلة للتاني والتاني يقيّمها.', days: 14 },
+    { t: 'خروجة جديدة', d: 'اخرجوا مكان محدش فيكم راحه قبل كده.', days: 14 },
+    { t: 'ليلة أفلام', d: 'ليلة أفلام سوا ولو أونلاين، كل واحد يختار فيلم.', days: 7 },
+    { t: 'عشا بدون موبايل', d: 'عشا أو مكالمة من غير ما حد يبص في موبايله.', days: 7 },
+    { t: 'كلمة تشجيع', d: 'قول للتاني كلمة تشجيع على حاجة بيعملها كل يوم.', days: 7 },
+    { t: 'اعتذار حلو', d: 'لو حصل زعل، اعتذروا في نفس اليوم بكلمة حلوة.', days: 14 },
+    { t: 'خطة الشهر', d: 'اقعدوا وحطوا ٣ أهداف مشتركة للشهر وتابعوها.', days: 30 },
+    { t: 'صور قديمة', d: 'شوفوا صور قديمة سوا واحكوا قصتها.', days: 3 },
+    { t: 'قصة من طفولتك', d: 'كل واحد يحكي للتاني قصة من طفولته كل يوم.', days: 7 },
+    { t: 'أغنية اليوم', d: 'ابعتوا لبعض أغنية كل يوم تفكّركم ببعض.', days: 7 },
+    { t: 'لعبة في الشات', d: 'العبوا لعبة من ألعاب الشات كل يوم.', days: 7 }
   ];
 
   var BADGES = [
@@ -1991,9 +2632,13 @@
       h('div', { class: 'field' }, h('label', { for: 'chd' }, 'الوصف'), desc),
       h('div', { class: 'field' }, h('label', { for: 'chn' }, 'المدة بالأيام'), days), err, addBtn);
 
-    var presets = h('div', { class: 'chips', style: 'flex-wrap:wrap' }, CH_PRESETS.map(function (p) {
-      return h('button', { type: 'button', class: 'chip chip-btn', onclick: function () { title.value = p.t; desc.value = p.d; days.value = String(p.days); title.focus(); } }, p.t);
+    function usePreset(p) { title.value = p.t; desc.value = p.d; days.value = String(p.days); title.focus(); }
+    var presets = h('div', { class: 'chips preset-box', style: 'flex-wrap:wrap' }, CH_PRESETS.map(function (p) {
+      return h('button', { type: 'button', class: 'chip chip-btn', onclick: function () { usePreset(p); } }, p.t);
     }));
+    var randBtn = h('button', { class: 'btn ghost', type: 'button', style: 'margin-top:10px', onclick: function () {
+      usePreset(CH_PRESETS[Math.floor(Math.random() * CH_PRESETS.length)]);
+    } }, '🎲 اقترحلنا تحدي');
 
     function render(items) {
       if (!listBox.isConnected) return;
@@ -2036,7 +2681,7 @@
         render(res.data || []);
       }).catch(function (e) { if (listBox.isConnected) loadError(listBox, e, function () { load(); }); });
     }
-    root.appendChild(h('div', { class: 'card' }, form, h('div', { class: 'muted small', style: 'margin:12px 0 6px' }, 'أفكار جاهزة:'), presets));
+    root.appendChild(h('div', { class: 'card' }, form, h('div', { class: 'muted small', style: 'margin:12px 0 6px' }, 'أفكار جاهزة:'), presets, randBtn));
     root.appendChild(listBox);
     Promise.resolve().then(load);
     return root;
@@ -2317,13 +2962,22 @@
       setTimeout(function () { splashDone.then(function () { handleAuth(event, session); }); }, 0);
     });
     // لو التطبيق فضل مفتوح لحد يوم جديد (أو رجعت له بعد فترة)، نحدّث سؤال اليوم
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden || !S.user || !S.space || S.space.state !== 'active' || S.editing || !S.today || isTyping()) return;
+    function onResume() {
+      if (document.hidden || !S.user || !S.space || S.space.state !== 'active') return;
+      if (!document.querySelector('.bottom-nav')) { // إنت في شاشة فرعية: منقطعش عليك، بس نخلّي السؤال القديم يتجدد بعدين
+        if (S.today && !todayFresh()) S.today = null;
+        return;
+      }
+      if (S.editing || isTyping()) return;
       var before = JSON.stringify(S.today);
       loadToday().then(function () {
         if (JSON.stringify(S.today) !== before && (S.tab === 'home' || S.tab === 'journey') && !S.editing && !isTyping()) homeScreen();
       }).catch(function () {});
-    });
+    }
+    document.addEventListener('visibilitychange', onResume);
+    window.addEventListener('focus', onResume);
+    // لو عدّت نص الليل والتطبيق مفتوح، نجيب سؤال اليوم الجديد
+    setInterval(function () { if (!document.hidden && S.today && !todayFresh()) onResume(); }, 60000);
   }
 
   if (!configured) {

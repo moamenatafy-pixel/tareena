@@ -7,8 +7,8 @@ self.addEventListener('push', function (e) {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = {}; }
   e.waitUntil(self.registration.showNotification(d.title || 'طريقنا', {
     body: d.body || '',
-    icon: 'icon-192.png',
-    badge: 'icon-192.png',
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-192.png',
     dir: 'rtl',
     lang: 'ar',
     tag: d.tag || undefined,

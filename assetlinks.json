@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.netlify.unique_mochi_1f6d46.twa",
+      "sha256_cert_fingerprints": [
+        "58:F5:EB:07:50:B3:E6:C5:2C:94:2E:B7:F1:E5:48:A4:27:97:A4:03:D5:27:70:47:31:97:FD:A6:C4:54:E8:9C"
+      ]
+    }
+  }
+]

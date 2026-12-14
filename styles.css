@@ -352,3 +352,83 @@ input[type="date"], input[type="file"] { font: inherit; font-size: 16px; width: 
 .badge-t { font-weight: 800; margin: 4px 0; }
 .chip-btn { border: 0; cursor: pointer; font: inherit; }
 .letter.locked { text-align: center; opacity: .85; }
+
+/* دفعة 1 */
+.preset-box { max-height: 180px; overflow-y: auto; }
+
+/* ---------- دفعة 2: شات أقوى ---------- */
+.composer-wrap { position: sticky; bottom: 0; background: var(--ivory); border-top: 1px solid var(--beige); padding-bottom: var(--safe-bottom); }
+.composer-wrap .composer { position: static; border-top: 0; padding: 10px 0; }
+.composer[hidden], .rec-bar[hidden], .reply-bar[hidden] { display: none; }
+.icon-btn.sm { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; }
+.icon-btn.mic, .icon-btn.plus { flex: none; width: 46px; height: 46px; font-size: 20px; }
+.icon-btn[hidden], .send-btn[hidden] { display: none; }
+.bwrap { position: relative; max-width: 82%; display: flex; flex-direction: column; }
+.bwrap .bubble { max-width: 100%; }
+.me .bwrap { align-items: flex-start; } .them .bwrap { align-items: flex-end; }
+.react-badge { margin-top: -8px; background: var(--cream); border: 1px solid var(--beige); border-radius: 999px; padding: 1px 8px; font-size: 15px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.msg-more { background: none; border: 0; color: inherit; opacity: .7; font-size: 16px; line-height: 1; padding: 0 4px; cursor: pointer; }
+.msg-row.flash .bubble { animation: flashmsg 1.4s ease; }
+@keyframes flashmsg { 0%, 60% { box-shadow: 0 0 0 3px var(--gold); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.reply-quote { border-inline-start: 3px solid var(--gold); background: rgba(0,0,0,.08); border-radius: 8px; padding: 4px 8px; margin-bottom: 6px; cursor: pointer; }
+.them .reply-quote { background: var(--beige); }
+.rq-who { font-weight: 800; font-size: 12px; color: var(--gold); }
+.rq-body { font-size: 13px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+.reply-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-top: 8px; background: var(--beige); border-radius: 12px; border-inline-start: 3px solid var(--gold); }
+.reply-bar .rb-text { flex: 1; min-width: 0; }
+.chat-img { display: block; width: 100%; max-width: 260px; max-height: 320px; object-fit: cover; border-radius: 12px; cursor: zoom-in; background: var(--beige); }
+.chat-img.ph { padding: 30px 12px; text-align: center; font-size: 13px; cursor: default; }
+.chat-audio { width: 230px; max-width: 100%; height: 40px; }
+.rec-bar { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); animation: pulse 1s ease-in-out infinite; }
+.rec-time { font-weight: 800; color: var(--danger); min-width: 44px; }
+.overlay.sheet-ov { place-items: end center; padding: 0; }
+.sheet { background: var(--cream); width: 100%; max-width: 480px; border-radius: 22px 22px 0 0; padding: 16px 16px calc(16px + var(--safe-bottom)); box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+.react-row { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 12px; }
+.react-btn { flex: 1; border: 0; background: #fff; border-radius: 14px; font-size: 24px; padding: 8px 0; cursor: pointer; }
+.react-btn.on { background: var(--rose-soft); box-shadow: 0 0 0 2px var(--gold) inset; }
+.sheet-acts { display: flex; flex-direction: column; gap: 8px; }
+.overlay.lightbox { padding: 10px; background: rgba(0,0,0,.88); cursor: zoom-out; }
+.overlay.lightbox img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+@media (pointer: coarse) { .bubble { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
+
+/* ---------- دفعة 3: ألعاب الشات ---------- */
+.game-card { min-width: 200px; text-align: center; padding: 4px 2px; }
+.game-title { font-weight: 800; font-size: 16px; }
+.game-st { margin: 6px 0 8px; font-size: 14px; opacity: .9; }
+.game-st.mine { color: var(--gold); font-weight: 800; }
+.me .game-st.mine { color: #F1D58A; }
+.game-open { min-height: 40px; font-size: 14px; }
+.game-pick { flex-direction: column; }
+.game-status { text-align: center; font-weight: 800; font-size: 18px; color: var(--burgundy); margin: 6px 0 14px; }
+.game-status.mine { color: var(--gold); }
+.game-status.done { color: var(--ok); }
+.xo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 320px; margin: 0 auto; }
+.xo-cell { aspect-ratio: 1; border: 2px solid var(--beige); border-radius: 16px; background: var(--cream); font: inherit; font-size: 44px; font-weight: 800; cursor: pointer; color: var(--burgundy); }
+.xo-cell.o { color: var(--gold); }
+.xo-cell:disabled { cursor: default; }
+.xo-cell:not(:disabled):hover { background: var(--rose-soft); }
+.rps-row { display: flex; gap: 10px; justify-content: center; margin: 10px 0; }
+.rps-btn, .rps-pick { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border: 2px solid var(--beige); border-radius: 16px; background: var(--cream); font: inherit; font-weight: 700; color: var(--ink); }
+.rps-btn { cursor: pointer; }
+.rps-em { font-size: 44px; line-height: 1.1; min-height: 50px; }
+.wyr-q h2 { margin: 0; }
+.wyr-opt { margin-bottom: 10px; font-size: 18px; }
+.wyr-res { border: 2px solid var(--beige); border-radius: 16px; padding: 14px; margin-bottom: 10px; background: var(--cream); }
+.wyr-res.sel { border-color: var(--gold); background: var(--rose-soft); }
+.wyr-txt { font-weight: 700; margin-bottom: 6px; }
+
+/* ---------- تعليقات الذكريات ---------- */
+.mem-social { margin-top: 10px; border-top: 1px solid var(--beige); padding-top: 8px; }
+.mem-react-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.mem-react { border: 0; background: transparent; font-size: 20px; padding: 4px 6px; border-radius: 10px; cursor: pointer; opacity: .75; }
+.mem-react.on { background: var(--rose-soft); opacity: 1; box-shadow: 0 0 0 2px var(--gold) inset; }
+.mem-thread[hidden] { display: none; }
+.mem-comments { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.mem-comment { background: var(--cream); border: 1px solid var(--beige); border-radius: 14px; padding: 8px 12px; }
+.mem-comment.me { background: var(--rose-soft); border-color: #ecc9c4; }
+.mc-who { font-weight: 800; font-size: 12px; color: var(--gold); }
+.mc-body { white-space: pre-wrap; line-height: 1.6; overflow-wrap: anywhere; }
+.mc-foot { display: flex; justify-content: space-between; align-items: center; }
+.mc-heart { border: 0; background: transparent; font-size: 15px; cursor: pointer; padding: 2px 6px; }
+.mem-comment-form { display: flex; gap: 8px; align-items: flex-end; }
