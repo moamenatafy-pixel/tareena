@@ -470,3 +470,53 @@ html[data-theme="dark"] img.mem-img, html[data-theme="dark"] .chat-img { filter:
 html[data-theme="dark"] .toast { background: #3A2A2D; color: #F6ECDD; }
 html[data-theme="dark"] .toast.err { background: var(--danger); color: #fff; }
 html[data-theme="dark"] .btn.gold { color: #2a1d10; }
+
+/* ---------- قسم الألماني ---------- */
+.de-de { font-weight: 700; font-size: 18px; color: var(--ink); direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.de-de.big { font-size: 30px; color: var(--accent-text); }
+.de-ar { color: var(--ink-soft); font-size: 15px; margin-top: 2px; }
+.de-ar-big { font-size: 22px; font-weight: 800; color: var(--accent-text); }
+.de-say, .de-star {
+  flex: none; width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--rose-line);
+  background: var(--cream); color: var(--accent-text); font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.de-star { color: var(--gold); font-size: 22px; }
+.de-say:active, .de-star:active { transform: scale(.94); }
+.de-word { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--rose-line); border-radius: 12px; transition: background .2s; }
+.de-word:last-child { border-bottom: 0; }
+.de-word.hi { background: var(--rose-soft); }
+.de-word.col { flex-direction: column; align-items: stretch; gap: 8px; }
+.de-wrow { display: flex; align-items: center; gap: 10px; }
+.de-wtxt { flex: 1; min-width: 0; text-align: start; }
+.de-wod { display: flex; align-items: center; gap: 10px; margin: 6px 0; flex-wrap: wrap; }
+.de-wod .de-de { font-size: 26px; color: var(--accent-text); }
+.de-level { display: flex; align-items: center; gap: 14px; width: 100%; text-align: start; font: inherit; color: inherit; cursor: pointer; }
+.de-lv-badge { flex: none; width: 56px; height: 56px; border-radius: 16px; background: var(--burgundy); color: var(--on-burg); font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; direction: ltr; }
+.de-lv-title { font-weight: 800; color: var(--accent-text); font-size: 17px; }
+.de-lv-body { flex: 1; min-width: 0; }
+.de-unit { display: flex; align-items: center; gap: 14px; width: 100%; text-align: start; font: inherit; color: inherit; cursor: pointer; }
+.de-un-em { flex: none; font-size: 30px; }
+.de-un-body { flex: 1; min-width: 0; }
+.de-un-ar { font-weight: 800; color: var(--accent-text); }
+.de-un-de { color: var(--ink-soft); font-size: 14px; direction: ltr; text-align: start; unicode-bidi: isolate; }
+.de-un-de.big { font-size: 15px; margin: -8px 0 12px; text-align: center; }
+.de-dlg { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.de-bubble { max-width: 88%; padding: 10px 14px; border-radius: 18px; cursor: pointer; border: 1.5px solid transparent; transition: background .2s, border-color .2s; }
+.de-bubble.a { align-self: flex-start; background: var(--surface); border-color: var(--rose-line); border-end-start-radius: 4px; }
+.de-bubble.b { align-self: flex-end; background: var(--rose-soft); border-end-end-radius: 4px; }
+.de-bubble.hi { border-color: var(--gold); }
+.de-bubble .de-who { font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+.de-line { display: flex; align-items: center; gap: 8px; }
+.de-line .de-de { font-size: 16px; flex: 1; }
+.de-line .de-say { width: 34px; height: 34px; font-size: 15px; }
+.de-hid { color: var(--ink-soft); font-style: italic; font-size: 14px; }
+.de-q { text-align: center; padding: 8px 0 14px; }
+.de-q-word { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; min-height: 48px; }
+.de-q-word .de-de { font-size: 28px; color: var(--accent-text); }
+.de-opts { display: flex; flex-direction: column; gap: 10px; }
+.de-opt { font: inherit; font-weight: 700; font-size: 17px; padding: 14px; border-radius: 14px; border: 1.5px solid var(--rose-line); background: var(--cream); color: var(--ink); cursor: pointer; min-height: 52px; }
+.de-opt.ltr { text-align: center; }
+.de-opt.right { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.de-opt.bad { background: var(--err-bg); border-color: var(--danger); color: var(--danger); }
+.de-flash { width: 100%; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; color: inherit; cursor: pointer; margin-bottom: 12px; }
+.chip-btn { font-family: inherit; }

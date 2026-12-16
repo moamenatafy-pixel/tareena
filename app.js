@@ -545,7 +545,8 @@
         wirdCard(),
         prayerCard(),
         statsCard(),
-        linksCard());
+        linksCard(),
+        germanCard());
     } else if (tab.id === 'journey') {
       body = journeyBody();
     } else if (tab.id === 'calendar') {
@@ -1007,6 +1008,24 @@
       h('h3', {}, 'روابطنا'),
       h('p', { class: 'muted' }, 'أغنية أو فيديو أو أي رابط تحب تشاركه مع ' + partnerName() + '.'),
       h('button', { class: 'btn ghost', type: 'button', onclick: linksScreen }, 'افتح روابطنا'));
+  }
+
+  // ----- قسم الألماني (A1 → B2) -----
+  function germanCard() {
+    return h('div', { class: 'card' },
+      h('h3', {}, 'الألماني 🇩🇪'),
+      h('p', { class: 'muted' }, 'من A1 لـ B2: كلمات ومحادثات وتمارين، وصندوق كلمات مشترك مع ' + partnerName() + '.'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: germanScreen }, 'افتح قسم الألماني'));
+  }
+
+  function germanScreen() {
+    if (!window.TareenaGerman) { toast('قسم الألماني مش متحمّل، حدّث الصفحة وجرّب تاني', true); return; }
+    window.TareenaGerman.open({
+      h: h, mount: mount, icon: icon, toast: toast, busy: busy, arErr: arErr, loadError: loadError, loadingNode: loadingNode,
+      msgBox: msgBox, confirmModal: confirmModal, partnerName: partnerName, arNum: arNum, safeStorage: safeStorage,
+      rpc: function (name, args) { return sb.rpc(name, args); },
+      home: function () { S.tab = 'home'; homeScreen(); }
+    });
   }
 
   function linksScreen() {
