@@ -56,12 +56,12 @@ fahren → ist gefahren|سافر / سواق
 kommen → ist gekommen|جه
 `,
     `
-Lena|Was hast du am Wochenende gemacht?|عملت إيه في نهاية الأسبوع؟
-Omar|Ich bin mit Freunden ins Kino gegangen. Wir haben einen Film gesehen.|رحت السينما مع أصحابي. شفنا فيلم.
-Lena|Wie war der Film?|الفيلم كان عامل إزاي؟
-Omar|Super! Danach haben wir Pizza gegessen.|رائع! وبعدها أكلنا بيتزا.
-Lena|Und am Sonntag?|ويوم الحد؟
-Omar|Ich habe lange geschlafen und Deutsch gelernt.|نمت كتير وذاكرت ألماني.
+Menna|Was hast du am Wochenende gemacht?|عملت إيه في نهاية الأسبوع؟
+Moamen|Ich bin mit Freunden ins Kino gegangen. Wir haben einen Film gesehen.|رحت السينما مع أصحابي. شفنا فيلم.
+Menna|Wie war der Film?|الفيلم كان عامل إزاي؟
+Moamen|Super! Danach haben wir Pizza gegessen.|رائع! وبعدها أكلنا بيتزا.
+Menna|Und am Sonntag?|ويوم الحد؟
+Moamen|Ich habe lange geschlafen und Deutsch gelernt.|نمت كتير وذاكرت ألماني.
 `);
 
   U('A2', 'a2-3', '✈️', 'Reisen und Hotel', 'السفر والفندق',
@@ -140,11 +140,11 @@ vorschlagen|يقترح
 halb acht|سبعة ونص
 `,
     `
-Omar|Hast du Lust, am Freitag ins Kino zu gehen?|تحبي نروح السينما يوم الجمعة؟
-Lena|Gern! Wann fängt der Film an?|بكل سرور! الفيلم بيبدأ امتى؟
-Omar|Um zwanzig Uhr. Wir können uns um halb acht vor dem Kino treffen.|الساعة 8 بالليل. نتقابل سبعة ونص قدام السينما.
-Lena|Perfekt. Ich bringe Popcorn mit.|تمام. هجيب فشار معايا.
-Omar|Super, bis Freitag!|حلو، لحد الجمعة!
+Moamen|Hast du Lust, am Freitag ins Kino zu gehen?|تحبي نروح السينما يوم الجمعة؟
+Menna|Gern! Wann fängt der Film an?|بكل سرور! الفيلم بيبدأ امتى؟
+Moamen|Um zwanzig Uhr. Wir können uns um halb acht vor dem Kino treffen.|الساعة 8 بالليل. نتقابل سبعة ونص قدام السينما.
+Menna|Perfekt. Ich bringe Popcorn mit.|تمام. هجيب فشار معايا.
+Moamen|Super, bis Freitag!|حلو، لحد الجمعة!
 `);
 
   U('A2', 'a2-6', '👗', 'Kleidung kaufen', 'شراء الهدوم',
@@ -170,12 +170,12 @@ zu groß|كبير أوي
 `,
     `
 Verkäuferin|Kann ich Ihnen helfen?|أقدر أساعدك؟
-Omar|Ja, ich suche eine Jacke in Größe M.|أيوه، بدوّر على جاكيت مقاس M.
+Moamen|Ja, ich suche eine Jacke in Größe M.|أيوه، بدوّر على جاكيت مقاس M.
 Verkäuferin|Welche Farbe möchten Sie?|أي لون تحب؟
-Omar|Schwarz oder blau.|أسود أو أزرق.
+Moamen|Schwarz oder blau.|أسود أو أزرق.
 Verkäuferin|Hier, Sie können sie anprobieren.|اتفضل، تقدر تجرّبها.
-Omar|Sie passt gut! Was kostet sie?|مظبوطة عليا! بكام؟
+Moamen|Sie passt gut! Was kostet sie?|مظبوطة عليا! بكام؟
 Verkäuferin|Neunundvierzig Euro.|تسعة وأربعين يورو.
-Omar|Ich nehme sie.|هاخدها.
+Moamen|Ich nehme sie.|هاخدها.
 `);
 })();

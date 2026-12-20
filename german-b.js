@@ -29,11 +29,11 @@ widersprechen|يعارض
 sich konzentrieren|يركّز
 `,
     `
-Lena|Was hältst du vom Homeoffice?|رأيك إيه في الشغل من البيت؟
-Omar|Meiner Meinung nach hat es viele Vorteile, weil man keine Zeit im Verkehr verliert.|في رأيي ليه مزايا كتير، لأن الواحد مبيضيّعش وقت في المواصلات.
-Lena|Das stimmt, aber der Nachteil ist, dass man weniger Kontakt zu Kollegen hat.|ده صح، بس العيب إن الواحد بيبقى احتكاكه بالزمايل أقل.
-Omar|Da hast du recht. Trotzdem arbeite ich lieber zu Hause.|عندك حق. برغم كده أنا بفضّل أشتغل في البيت.
-Lena|Ich bin nicht ganz einverstanden. Ich brauche das Büro, um mich zu konzentrieren.|أنا مش موافقة تماماً. أنا محتاجة المكتب علشان أركّز.
+Menna|Was hältst du vom Homeoffice?|رأيك إيه في الشغل من البيت؟
+Moamen|Meiner Meinung nach hat es viele Vorteile, weil man keine Zeit im Verkehr verliert.|في رأيي ليه مزايا كتير، لأن الواحد مبيضيّعش وقت في المواصلات.
+Menna|Das stimmt, aber der Nachteil ist, dass man weniger Kontakt zu Kollegen hat.|ده صح، بس العيب إن الواحد بيبقى احتكاكه بالزمايل أقل.
+Moamen|Da hast du recht. Trotzdem arbeite ich lieber zu Hause.|عندك حق. برغم كده أنا بفضّل أشتغل في البيت.
+Menna|Ich bin nicht ganz einverstanden. Ich brauche das Büro, um mich zu konzentrieren.|أنا مش موافقة تماماً. أنا محتاجة المكتب علشان أركّز.
 `);
 
   U('B1', 'b1-2', '🥗', 'Gesundheit und Lebensstil', 'الصحة وأسلوب الحياة',
@@ -112,11 +112,11 @@ einen Termin vereinbaren|يحجز ميعاد
 mitbringen|ياخد معاه / يجيب معاه
 `,
     `
-Omar|Guten Morgen, ich möchte mich anmelden. Ich bin gerade umgezogen.|صباح الخير، عايز أسجّل عنواني. أنا لسه منتقل.
+Moamen|Guten Morgen, ich möchte mich anmelden. Ich bin gerade umgezogen.|صباح الخير، عايز أسجّل عنواني. أنا لسه منتقل.
 Beamtin|Haben Sie einen Termin?|عندك ميعاد؟
-Omar|Ja, um zehn Uhr. Hier ist meine Terminbestätigung.|أيوه، الساعة عشرة. دي تأكيد الميعاد.
+Moamen|Ja, um zehn Uhr. Hier ist meine Terminbestätigung.|أيوه، الساعة عشرة. دي تأكيد الميعاد.
 Beamtin|Bitte füllen Sie dieses Formular aus und bringen Sie Ihren Pass und den Mietvertrag mit.|من فضلك ملّي الاستمارة دي وهات معاك جواز السفر وعقد الإيجار.
-Omar|Ich habe alles dabei.|أنا جايب كل حاجة معايا.
+Moamen|Ich habe alles dabei.|أنا جايب كل حاجة معايا.
 Beamtin|Gut. Sie bekommen die Bestätigung in einer Woche per Post.|تمام. هتوصلك الإفادة بعد أسبوع بالبريد.
 `);
 
@@ -140,12 +140,12 @@ speichern|يحفظ
 die Sicherungskopie|نسخة احتياطية
 `,
     `
-Lena|Mein Handy funktioniert nicht mehr. Der Bildschirm ist kaputt.|موبايلي مبقاش شغال. الشاشة بايظة.
-Omar|Hast du schon versucht, es neu zu starten?|جرّبتي تعيدي تشغيله؟
-Lena|Ja, aber es hilft nicht.|أيوه، بس مفيش فايدة.
-Omar|Dann bring es zur Reparatur. Das kostet nicht viel.|يبقى وديه للتصليح. مش هيكلّف كتير.
-Lena|Ich hoffe, meine Fotos sind noch gespeichert.|أتمنى صوري تكون لسه محفوظة.
-Omar|Du solltest regelmäßig Sicherungskopien machen.|المفروض تعملي نسخ احتياطية بانتظام.
+Menna|Mein Handy funktioniert nicht mehr. Der Bildschirm ist kaputt.|موبايلي مبقاش شغال. الشاشة بايظة.
+Moamen|Hast du schon versucht, es neu zu starten?|جرّبتي تعيدي تشغيله؟
+Menna|Ja, aber es hilft nicht.|أيوه، بس مفيش فايدة.
+Moamen|Dann bring es zur Reparatur. Das kostet nicht viel.|يبقى وديه للتصليح. مش هيكلّف كتير.
+Menna|Ich hoffe, meine Fotos sind noch gespeichert.|أتمنى صوري تكون لسه محفوظة.
+Moamen|Du solltest regelmäßig Sicherungskopien machen.|المفروض تعملي نسخ احتياطية بانتظام.
 `);
 
   // ======================= B2 =======================
@@ -169,12 +169,12 @@ gehören zu|يرتبط بـ / ينتمي لـ
 inwiefern|إلى أي حد / بأي شكل
 `,
     `
-Lena|Glaubst du, dass Integration nur die Aufgabe der Zugewanderten ist?|تفتكر إن الاندماج مسؤولية الوافدين بس؟
-Omar|Nein, ich denke, die Gesellschaft trägt ebenfalls Verantwortung.|لأ، أنا شايف إن المجتمع كمان بيتحمّل مسؤولية.
-Lena|Inwiefern?|بأي شكل؟
-Omar|Zum Beispiel durch Sprachkurse und gleiche Chancen auf dem Arbeitsmarkt.|مثلاً من خلال كورسات اللغة وفرص متساوية في سوق العمل.
-Lena|Das sehe ich ähnlich, wobei auch Eigeninitiative wichtig ist.|أنا شايفة كده برضه، مع إن المبادرة الشخصية مهمة كمان.
-Omar|Natürlich, beides gehört zusammen.|طبعاً، الاتنين مرتبطين ببعض.
+Menna|Glaubst du, dass Integration nur die Aufgabe der Zugewanderten ist?|تفتكر إن الاندماج مسؤولية الوافدين بس؟
+Moamen|Nein, ich denke, die Gesellschaft trägt ebenfalls Verantwortung.|لأ، أنا شايف إن المجتمع كمان بيتحمّل مسؤولية.
+Menna|Inwiefern?|بأي شكل؟
+Moamen|Zum Beispiel durch Sprachkurse und gleiche Chancen auf dem Arbeitsmarkt.|مثلاً من خلال كورسات اللغة وفرص متساوية في سوق العمل.
+Menna|Das sehe ich ähnlich, wobei auch Eigeninitiative wichtig ist.|أنا شايفة كده برضه، مع إن المبادرة الشخصية مهمة كمان.
+Moamen|Natürlich, beides gehört zusammen.|طبعاً، الاتنين مرتبطين ببعض.
 `);
 
   U('B2', 'b2-2', '🌍', 'Umwelt und Klima', 'البيئة والمناخ',
@@ -197,12 +197,12 @@ nachhaltig|مستدام
 umsteigen|يغيّر (وسيلة)
 `,
     `
-Lena|Wenn jeder weniger Auto fahren würde, wäre die Luft besser.|لو كل واحد قلّل سواقة العربية، الهوا هيبقى أحسن.
-Omar|Das stimmt, aber der öffentliche Verkehr müsste dafür deutlich billiger sein.|صح، بس المواصلات العامة لازم تبقى أرخص بكتير علشان كده.
-Lena|Außerdem sollte der Staat erneuerbare Energien stärker fördern.|وكمان المفروض الدولة تدعم الطاقة المتجددة أكتر.
-Omar|Ich würde sofort umsteigen, wenn es ein gutes Angebot gäbe.|أنا كنت هغيّر فوراً لو في عرض كويس.
-Lena|Dann müssten wir auch weniger Müll produzieren und mehr recyceln.|يبقى لازم نقلّل الزبالة كمان ونعيد التدوير أكتر.
-Omar|Genau, jeder könnte im Alltag etwas dafür tun.|بالظبط، كل واحد ممكن يعمل حاجة في حياته اليومية.
+Menna|Wenn jeder weniger Auto fahren würde, wäre die Luft besser.|لو كل واحد قلّل سواقة العربية، الهوا هيبقى أحسن.
+Moamen|Das stimmt, aber der öffentliche Verkehr müsste dafür deutlich billiger sein.|صح، بس المواصلات العامة لازم تبقى أرخص بكتير علشان كده.
+Menna|Außerdem sollte der Staat erneuerbare Energien stärker fördern.|وكمان المفروض الدولة تدعم الطاقة المتجددة أكتر.
+Moamen|Ich würde sofort umsteigen, wenn es ein gutes Angebot gäbe.|أنا كنت هغيّر فوراً لو في عرض كويس.
+Menna|Dann müssten wir auch weniger Müll produzieren und mehr recyceln.|يبقى لازم نقلّل الزبالة كمان ونعيد التدوير أكتر.
+Moamen|Genau, jeder könnte im Alltag etwas dafür tun.|بالظبط، كل واحد ممكن يعمل حاجة في حياته اليومية.
 `);
 
   U('B2', 'b2-3', '🎓', 'Studium und Forschung', 'الدراسة والبحث العلمي',
@@ -225,11 +225,11 @@ die Entscheidung|القرار
 Daumen drücken|يتمنى التوفيق
 `,
     `
-Lena|Wofür hast du dich entschieden: Master oder Berufseinstieg?|اتخذت قرار إيه: ماجستير ولا بداية الشغل؟
-Omar|Ich habe mich für den Master entschieden, weil mich die Forschung sehr interessiert.|اخترت الماجستير، لأن البحث العلمي بيهمني جداً.
-Lena|Hast du ein Stipendium beantragt?|قدّمت على منحة؟
-Omar|Ja, die Entscheidung fällt nächsten Monat.|أيوه، القرار هيطلع الشهر الجاي.
-Lena|Ich drücke dir die Daumen!|بتمنالك التوفيق!
+Menna|Wofür hast du dich entschieden: Master oder Berufseinstieg?|اتخذت قرار إيه: ماجستير ولا بداية الشغل؟
+Moamen|Ich habe mich für den Master entschieden, weil mich die Forschung sehr interessiert.|اخترت الماجستير، لأن البحث العلمي بيهمني جداً.
+Menna|Hast du ein Stipendium beantragt?|قدّمت على منحة؟
+Moamen|Ja, die Entscheidung fällt nächsten Monat.|أيوه، القرار هيطلع الشهر الجاي.
+Menna|Ich drücke dir die Daumen!|بتمنالك التوفيق!
 `);
 
   U('B2', 'b2-4', '⚕️', 'Fachsprache: Apotheke und Gesundheitswesen', 'لغة المهنة: الصيدلية',

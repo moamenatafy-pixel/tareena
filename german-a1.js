@@ -8,7 +8,7 @@
   }
 
   U('A1', 'a1-1', '👋', 'Begrüßung und Vorstellung', 'التحية والتعارف',
-    'الجملة الخبرية في الألماني: الفعل دايماً في المركز التاني. "Ich heiße Omar" = اسمي عمر. و"du" للصاحب أو حد في سنك، و"Sie" للرسمي (مع الغريب أو المدير).',
+    'الجملة الخبرية في الألماني: الفعل دايماً في المركز التاني. "Ich heiße Moamen" = اسمي مؤمن. و"du" للصاحب أو حد في سنك، و"Sie" للرسمي (مع الغريب أو المدير).',
     `
 Hallo|مرحبا
 Guten Morgen|صباح الخير
@@ -28,14 +28,14 @@ Freut mich|تشرفت
 der Name|الاسم
 `,
     `
-Omar|Hallo! Ich bin Omar. Wie heißt du?|مرحبا! أنا عمر. اسمك إيه؟
-Lena|Hallo Omar! Ich heiße Lena.|مرحبا يا عمر! اسمي لينا.
-Omar|Freut mich, Lena. Woher kommst du?|تشرفت يا لينا. إنتي منين؟
-Lena|Ich komme aus Deutschland. Und du?|أنا من ألمانيا. وإنت؟
-Omar|Ich komme aus Ägypten. Ich wohne in Kairo.|أنا من مصر. وساكن في القاهرة.
-Lena|Wie geht's dir?|عامل إيه؟
-Omar|Gut, danke! Und dir?|كويس، شكراً! وإنتي؟
-Lena|Auch gut, danke. Tschüss!|أنا كمان كويسة، شكراً. سلام!
+Moamen|Hallo! Ich bin Moamen. Wie heißt du?|مرحبا! أنا مؤمن. اسمك إيه؟
+Menna|Hallo Moamen! Ich heiße Menna.|مرحبا يا مؤمن! اسمي منة.
+Moamen|Freut mich, Menna. Woher kommst du?|تشرفت يا منة. إنتي منين؟
+Menna|Ich komme aus Deutschland. Und du?|أنا من ألمانيا. وإنت؟
+Moamen|Ich komme aus Ägypten. Ich wohne in Kairo.|أنا من مصر. وساكن في القاهرة.
+Menna|Wie geht's dir?|عامل إيه؟
+Moamen|Gut, danke! Und dir?|كويس، شكراً! وإنتي؟
+Menna|Auch gut, danke. Tschüss!|أنا كمان كويسة، شكراً. سلام!
 `);
 
   U('A1', 'a1-2', '🔢', 'Zahlen', 'الأرقام',
@@ -59,12 +59,12 @@ dreißig|تلاتين
 hundert|مية
 `,
     `
-Omar|Wie alt bist du?|عندك كام سنة؟
-Lena|Ich bin fünfundzwanzig Jahre alt. Und du?|عندي خمسة وعشرين سنة. وإنت؟
-Omar|Ich bin dreißig.|أنا عندي تلاتين.
-Lena|Wie ist deine Telefonnummer?|رقم تليفونك كام؟
-Omar|Null eins null, zwei drei vier, fünf sechs sieben.|صفر واحد صفر، اتنين تلاتة أربعة، خمسة ستة سبعة.
-Lena|Danke! Ich rufe dich morgen an.|شكراً! هكلمك بكرة.
+Moamen|Wie alt bist du?|عندك كام سنة؟
+Menna|Ich bin fünfundzwanzig Jahre alt. Und du?|عندي خمسة وعشرين سنة. وإنت؟
+Moamen|Ich bin dreißig.|أنا عندي تلاتين.
+Menna|Wie ist deine Telefonnummer?|رقم تليفونك كام؟
+Moamen|Null eins null, zwei drei vier, fünf sechs sieben.|صفر واحد صفر، اتنين تلاتة أربعة، خمسة ستة سبعة.
+Menna|Danke! Ich rufe dich morgen an.|شكراً! هكلمك بكرة.
 `);
 
   U('A1', 'a1-3', '👨‍👩‍👧', 'Die Familie', 'العيلة',
@@ -87,12 +87,12 @@ verheiratet|متجوز / متجوزة
 die Geschwister|الإخوات (أخوات وإخوة)
 `,
     `
-Lena|Hast du Geschwister?|عندك إخوات؟
-Omar|Ja, ich habe einen Bruder und eine Schwester.|أيوه، عندي أخ وأخت.
-Lena|Wie heißt dein Bruder?|اسم أخوك إيه؟
-Omar|Er heißt Karim. Er ist zwanzig Jahre alt.|اسمه كريم. عنده عشرين سنة.
-Lena|Und deine Eltern? Wo wohnen sie?|وأهلك؟ ساكنين فين؟
-Omar|Meine Eltern wohnen in Kairo. Mein Vater ist Lehrer und meine Mutter ist Ärztin.|أهلي ساكنين في القاهرة. أبويا مدرس وأمي دكتورة.
+Menna|Hast du Geschwister?|عندك إخوات؟
+Moamen|Ja, ich habe einen Bruder und eine Schwester.|أيوه، عندي أخ وأخت.
+Menna|Wie heißt dein Bruder?|اسم أخوك إيه؟
+Moamen|Er heißt Karim. Er ist zwanzig Jahre alt.|اسمه كريم. عنده عشرين سنة.
+Menna|Und deine Eltern? Wo wohnen sie?|وأهلك؟ ساكنين فين؟
+Moamen|Meine Eltern wohnen in Kairo. Mein Vater ist Lehrer und meine Mutter ist Ärztin.|أهلي ساكنين في القاهرة. أبويا مدرس وأمي دكتورة.
 `);
 
   U('A1', 'a1-4', '🍞', 'Essen und Trinken', 'الأكل والشرب',
@@ -117,12 +117,12 @@ essen|ياكل
 trinken|يشرب
 `,
     `
-Lena|Was möchtest du zum Frühstück?|عايز إيه على الفطار؟
-Omar|Ich möchte Brot mit Käse und einen Tee.|عايز عيش بجبنة وشاي.
-Lena|Möchtest du auch ein Ei?|عايز بيضة كمان؟
-Omar|Nein, danke. Ich esse kein Ei.|لأ، شكراً. أنا مباكلش بيض.
-Lena|Trinkst du Kaffee?|بتشرب قهوة؟
-Omar|Nein, ich trinke lieber Tee.|لأ، أنا أفضّل الشاي.
+Menna|Was möchtest du zum Frühstück?|عايز إيه على الفطار؟
+Moamen|Ich möchte Brot mit Käse und einen Tee.|عايز عيش بجبنة وشاي.
+Menna|Möchtest du auch ein Ei?|عايز بيضة كمان؟
+Moamen|Nein, danke. Ich esse kein Ei.|لأ، شكراً. أنا مباكلش بيض.
+Menna|Trinkst du Kaffee?|بتشرب قهوة؟
+Moamen|Nein, ich trinke lieber Tee.|لأ، أنا أفضّل الشاي.
 `);
 
   U('A1', 'a1-5', '🛒', 'Einkaufen', 'التسوق',
@@ -147,11 +147,11 @@ ein bisschen|شوية
 `,
     `
 Verkäufer|Guten Tag! Was darf es sein?|نهارك سعيد! تؤمر بإيه؟
-Omar|Ich hätte gern ein Kilo Äpfel, bitte.|أريد كيلو تفاح من فضلك.
+Moamen|Ich hätte gern ein Kilo Äpfel, bitte.|أريد كيلو تفاح من فضلك.
 Verkäufer|Sonst noch etwas?|حاجة تانية؟
-Omar|Ja, eine Flasche Wasser. Wie viel kostet das?|أيوه، ازازة مية. بكام ده؟
+Moamen|Ja, eine Flasche Wasser. Wie viel kostet das?|أيوه، ازازة مية. بكام ده؟
 Verkäufer|Das macht vier Euro fünfzig.|المجموع أربعة يورو ونص.
-Omar|Kann ich mit Karte bezahlen?|أقدر أدفع بالكارت؟
+Moamen|Kann ich mit Karte bezahlen?|أقدر أدفع بالكارت؟
 Verkäufer|Ja, natürlich.|أيوه طبعاً.
 `);
 
@@ -177,12 +177,12 @@ groß|كبير
 klein|صغير
 `,
     `
-Omar|Wie ist deine Wohnung?|شقتك عاملة إزاي؟
-Lena|Sie ist nicht groß, aber schön. Sie hat drei Zimmer, eine Küche und ein Bad.|مش كبيرة بس حلوة. فيها تلات أوض ومطبخ وحمام.
-Omar|Hast du einen Balkon?|عندك بلكونة؟
-Lena|Ja, und die Miete ist nicht teuer.|أيوه، والإيجار مش غالي.
-Omar|Wo ist die Wohnung?|الشقة فين؟
-Lena|Im Zentrum, nah an der U-Bahn.|في وسط البلد، قريبة من المترو.
+Moamen|Wie ist deine Wohnung?|شقتك عاملة إزاي؟
+Menna|Sie ist nicht groß, aber schön. Sie hat drei Zimmer, eine Küche und ein Bad.|مش كبيرة بس حلوة. فيها تلات أوض ومطبخ وحمام.
+Moamen|Hast du einen Balkon?|عندك بلكونة؟
+Menna|Ja, und die Miete ist nicht teuer.|أيوه، والإيجار مش غالي.
+Moamen|Wo ist die Wohnung?|الشقة فين؟
+Menna|Im Zentrum, nah an der U-Bahn.|في وسط البلد، قريبة من المترو.
 `);
 
   U('A1', 'a1-7', '⏰', 'Der Tagesablauf', 'روتين اليوم',
@@ -207,12 +207,12 @@ oft|كتير
 nie|أبداً
 `,
     `
-Lena|Wann stehst du auf?|بتصحى امتى؟
-Omar|Ich stehe um sechs Uhr auf. Dann frühstücke ich und fahre zur Arbeit.|بصحى الساعة ستة. بعدين بفطر وأروح الشغل.
-Lena|Wann beginnt deine Arbeit?|شغلك بيبدأ امتى؟
-Omar|Um acht Uhr. Ich arbeite bis siebzehn Uhr.|الساعة تمانية. وبشتغل لحد الساعة خمسة (17).
-Lena|Und am Abend?|وبالليل؟
-Omar|Ich koche, lerne Deutsch und gehe um zehn Uhr schlafen.|بطبخ وبذاكر ألماني وبنام الساعة عشرة.
+Menna|Wann stehst du auf?|بتصحى امتى؟
+Moamen|Ich stehe um sechs Uhr auf. Dann frühstücke ich und fahre zur Arbeit.|بصحى الساعة ستة. بعدين بفطر وأروح الشغل.
+Menna|Wann beginnt deine Arbeit?|شغلك بيبدأ امتى؟
+Moamen|Um acht Uhr. Ich arbeite bis siebzehn Uhr.|الساعة تمانية. وبشتغل لحد الساعة خمسة (17).
+Menna|Und am Abend?|وبالليل؟
+Moamen|Ich koche, lerne Deutsch und gehe um zehn Uhr schlafen.|بطبخ وبذاكر ألماني وبنام الساعة عشرة.
 `);
 
   U('A1', 'a1-8', '🧭', 'Orientierung und Verkehr', 'الاتجاهات والمواصلات',
@@ -238,13 +238,13 @@ weit|بعيد
 nah|قريب
 `,
     `
-Omar|Entschuldigung, wo ist der Bahnhof?|لو سمحت، محطة القطر فين؟
+Moamen|Entschuldigung, wo ist der Bahnhof?|لو سمحت، محطة القطر فين؟
 Passant|Gehen Sie geradeaus und dann links.|امشي دوغري وبعدين شمال.
-Omar|Ist es weit?|بعيدة؟
+Moamen|Ist es weit?|بعيدة؟
 Passant|Nein, nur zehn Minuten zu Fuß.|لأ، عشر دقايق مشي بس.
-Omar|Danke! Und wo ist die Apotheke?|شكراً! والصيدلية فين؟
+Moamen|Danke! Und wo ist die Apotheke?|شكراً! والصيدلية فين؟
 Passant|Die Apotheke ist neben der Bank, rechts.|الصيدلية جنب البنك، على اليمين.
-Omar|Vielen Dank!|متشكر جداً!
+Moamen|Vielen Dank!|متشكر جداً!
 Passant|Gern geschehen.|العفو.
 `);
 
@@ -270,11 +270,11 @@ warm|دافي
 heiß|حار
 `,
     `
-Omar|Welcher Tag ist heute?|النهارده يوم إيه؟
-Lena|Heute ist Mittwoch. Morgen ist Donnerstag.|النهارده الأربع. وبكرة الخميس.
-Omar|Hast du am Wochenende Zeit?|فاضية في نهاية الأسبوع؟
-Lena|Ja, am Samstag habe ich frei.|أيوه، يوم السبت أنا إجازة.
-Omar|Wie ist das Wetter am Samstag?|الطقس عامل إزاي يوم السبت؟
-Lena|Es ist sonnig und warm.|مشمس ودافي.
+Moamen|Welcher Tag ist heute?|النهارده يوم إيه؟
+Menna|Heute ist Mittwoch. Morgen ist Donnerstag.|النهارده الأربع. وبكرة الخميس.
+Moamen|Hast du am Wochenende Zeit?|فاضية في نهاية الأسبوع؟
+Menna|Ja, am Samstag habe ich frei.|أيوه، يوم السبت أنا إجازة.
+Moamen|Wie ist das Wetter am Samstag?|الطقس عامل إزاي يوم السبت؟
+Menna|Es ist sonnig und warm.|مشمس ودافي.
 `);
 })();
